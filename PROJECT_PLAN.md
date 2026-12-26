@@ -217,8 +217,8 @@
 - `[DONE]` **R1.4.2** Ràng buộc công bằng: khe hở tối thiểu `>= 3×` sải cánh máy bay, spawn đủ xa (`>= 380–520 m`) để luôn né/phá kịp. *(Obstacle policy đặt spawn 480 m, clearance lớn nhất để vượt qua obstacle là 147 m so với yêu cầu 40,02 m cho aircraft wingspan 13,34 m; có invariant và test.)*
 
 ### R1.5 — Vật phẩm rơi ra, Tự hút (`Magnet`) & Vật phẩm Buff trong trận
-- `[DONE]` **R1.5.1** Triển khai `systems/LootSystem.ts` + 3D `WorldPickup` (EXP, GOLD, HP, MP, SHARD, nguyên liệu, blueprint) cho combat arena. *(Địch rơi loot 3D; thu bằng va chạm, lưu phần thưởng vào Save v2; HP hồi giáp, MP giảm nhiệt. Ghi chú corridor trong lịch sử, hiện không được dùng.)*
-- `[DONE]` **R1.5.2** Cơ chế **Auto-Magnet**: bay vào bán kính `pickupRadius` → vật phẩm hút về máy bay + âm thanh `fx_pickup_loot`. *(pickup radius 42 m; đường hút cong được hoàn thiện tại R1.8.2. Hành vi Z/X/Y riêng cho corridor là code lưu trữ, không phải yêu cầu active.)*
+- `[DONE]` **R1.5.1** Triển khai `systems/LootSystem.ts` + 3D `WorldPickup` (EXP, GOLD, HP, MP, SHARD, nguyên liệu, blueprint) hiển thị trong arena và sẵn sàng cho corridor. *(Địch rơi loot 3D; thu bằng va chạm, lưu EXP/GOLD/nguyên liệu/mảnh/blueprint vào Save v2; HP hồi giáp, MP giảm nhiệt. Nhánh chuyển động corridor đã có trong API; sẽ được nối vào flightMode ở R1.3.)*
+- `[DONE]` **R1.5.2** Cơ chế **Auto-Magnet**: bay vào bán kính `pickupRadius` → vật phẩm tự tăng tốc hút về máy bay + âm thanh `fx_pickup_loot` (riêng `corridor` trôi chậm theo trục `Z` và hút rộng `X/Y`). *(LootSystem tăng tốc pickup trong bán kính 42 m, có giới hạn tốc độ; corridor giảm tốc độ Z và ưu tiên hút X/Y. Âm thanh pickup dùng synth `latch` sẵn có qua ID `fx_pickup_loot`.)*
 - `[DONE]` **R1.5.3** Thêm **Combat Buff Pickups** tạm thời trong trận: *(Ba buff chính đã có pickup, hiệu lực tạm thời và icon vật phẩm riêng. Buff Damage cộng tầng đến +75%, Shield hấp thụ sát thương, Wingman bay kẹp cánh tự bắn.)*
   - `buff_damage` (`+Damage` / Overcharge tạm thời, có thể cộng tầng tạm)
   - `buff_shield` (`Shield / Aegis` hấp thụ sát thương & bảo vệ độ bền trang bị)

@@ -38,6 +38,17 @@ export interface TranslationTable {
   creditDevelopment: string;
   viewSourcePost: string;
   close: string;
+  settings: string;
+  settingsTitle: string;
+  audio: string;
+  masterVolume: string;
+  musicVolume: string;
+  sfxVolume: string;
+  ambienceVolume: string;
+  settingsLanguage: string;
+  graphicsQuality: string;
+  settingsSensitivity: string;
+  reduceEffects: string;
 }
 
 export type TranslationKey = keyof TranslationTable;

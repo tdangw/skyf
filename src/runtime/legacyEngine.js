@@ -20,7 +20,25 @@ export async function mountSkyRaidersRuntime({ THREE, cloudTextureUrl, locale: i
 await document.fonts.load('32px Russo');
 'use strict';
 let locale=initialLocale;
+const PREFERENCES_KEY='skyfire-settings-v1';
+const preferences={locale:initialLocale,audio:{master:.826,music:1,sfx:1,ambience:1},quality:'high',reduceEffects:false};
+try{
+  const saved=JSON.parse(localStorage.getItem(PREFERENCES_KEY)||'null');
+  if(saved&&typeof saved==='object'){
+    if(saved.locale==='vi'||saved.locale==='en')preferences.locale=saved.locale;
+    if(saved.audio&&typeof saved.audio==='object')for(const key of ['master','music','sfx','ambience']){
+      const value=Number(saved.audio[key]);if(Number.isFinite(value))preferences.audio[key]=Math.max(0,Math.min(1,value));
+    }
+    if(['low','balanced','high'].includes(saved.quality))preferences.quality=saved.quality;
+    preferences.reduceEffects=saved.reduceEffects===true;
+  }
+}catch{}
+locale=preferences.locale;
+function savePreferences(){try{localStorage.setItem(PREFERENCES_KEY,JSON.stringify(preferences))}catch{}}
+const QUALITY_CAPS={low:.94,balanced:1.24,high:1.53};
+const qualityCap=()=>QUALITY_CAPS[preferences.quality]??QUALITY_CAPS.high;
 setLocale(locale);
+if(locale!==initialLocale)onLocaleChange(locale);
 const tr=key=>t(key);
 function applyLocale(){
   $('startLabel').textContent=tr('takeOff');$('missionLabel').textContent=tr('missions');
@@ -36,6 +54,14 @@ function applyLocale(){
   $('creditSourceLink').textContent=tr('viewSourcePost');
   $('creditsClose').setAttribute('aria-label',tr('close'));
   $('creditsDone').textContent=tr('close');
+  $('settingsButton').setAttribute('aria-label',tr('settings'));
+  $('settingsHeading').textContent=tr('settingsTitle');
+  $('settingsAudioHeading').textContent=tr('audio');
+  $('masterLabel').textContent=tr('masterVolume');$('musicLabel').textContent=tr('musicVolume');
+  $('sfxLabel').textContent=tr('sfxVolume');$('ambienceLabel').textContent=tr('ambienceVolume');
+  $('settingsLanguageLabel').textContent=tr('settingsLanguage');$('qualityLabel').textContent=tr('graphicsQuality');
+  $('settingsSensitivityLabel').textContent=tr('settingsSensitivity');$('reduceEffectsLabel').textContent=tr('reduceEffects');
+  $('settingsClose').setAttribute('aria-label',tr('close'));$('settingsDone').textContent=tr('close');
 }
 const T = THREE, PI = Math.PI, TAU = PI * 2;
 const V = (x=0,y=0,z=0) => new T.Vector3(x,y,z);
@@ -1035,7 +1061,7 @@ const sound=(()=>{
     }catch{releaseWorker()}
   }
   function level(){
-    if(audioEngine){audioEngine.setMuted(muted);audioEngine.setPaused(state==='paused')}
+    if(audioEngine){audioEngine.setLevels(preferences.audio);audioEngine.setMuted(muted);audioEngine.setPaused(state==='paused')}
   }
   function loop(name,pan=0,bus='sfx'){
     const node=ac.createBufferSource(),gain=ac.createGain(),pos=ac.createStereoPanner();
@@ -3596,8 +3622,21 @@ try{
 function setSensitivity(id,save=true){
   sensitivity=id;
   document.querySelectorAll('#handling button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===id)));
+  document.querySelectorAll('[data-setting-sensitivity]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.settingSensitivity)===id)));
   if(save)try{localStorage.setItem(CONTROL_SAVE,String(id))}catch{}
 }
+function renderSettings(){
+  for(const key of ['master','music','sfx','ambience']){
+    const input=$(key+'Volume'),output=$(key+'Value');
+    input.value=String(Math.round(preferences.audio[key]*100));output.value=input.value+'%';
+  }
+  $('settingsLanguage').value=locale;$('graphicsQuality').value=preferences.quality;
+  $('reduceEffects').checked=preferences.reduceEffects;
+  document.querySelectorAll('[data-setting-sensitivity]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.settingSensitivity)===sensitivity)));
+}
+function openSettings(){renderSettings();$('settings').hidden=false;$('settingsClose').focus()}
+function closeSettings(){$('settings').hidden=true;$('settingsButton').focus()}
+function effectiveReducedEffects(){return preferences.reduceEffects||lowMotion.matches}
 function resetStick(p){
   p.horizontalTime=p.verticalTime=p.yawRate=p.pitchRate=p.steer=0;
 }
@@ -3895,9 +3934,9 @@ function skyCycle(t){
   else if(skyMode===2){night=1;storm=1}
   else if(skyMode===3)night=1;
   const index=Math.floor(t/5.734),phase=mod(t,5.734);
-  const flash=lowMotion.matches?0:storm*smooth(.41,.54,phase)*(1-smooth(.57,1.03,phase));
+  const flash=effectiveReducedEffects()?0:storm*smooth(.41,.54,phase)*(1-smooth(.57,1.03,phase));
   w.set(dusk,night,storm,flash);
-  rain.visible=storm>.01&&!lowMotion.matches;
+  rain.visible=storm>.01&&!effectiveReducedEffects();
   if(rain.visible)rain.material.uniforms.intensity.value=storm;
   strike.visible=flash>.004;
   if(strike.visible){
@@ -4307,7 +4346,7 @@ function resize(){
   W=innerWidth;H=innerHeight;pixel=Math.min(devicePixelRatio||1,2);
   portrait=W<=H;u=portrait?Math.min(W/717,H/1024):Math.min(W/1366,H/768);
   overlay.width=W*pixel;overlay.height=H*pixel;ctx.setTransform(pixel,0,0,pixel,0,0);
-  ratio=Math.min(pixel,1.6,Math.sqrt(2650000/(W*H)));
+  ratio=Math.min(pixel,qualityCap(),Math.sqrt(2650000/(W*H)));
   resolution();camera.aspect=W/H;camera.updateProjectionMatrix();
 }
 
@@ -4640,7 +4679,7 @@ function paintHUD(){
   if(state==='battle'||state==='launch')assistStatus();
   const p=player,pad=24*u;
   if(cinema){
-    if(fleet.light&&!lowMotion.matches){ctx.fillStyle='rgba(255,203,117,'+fleet.light*.61+')';ctx.fillRect(0,0,W,H)}
+    if(fleet.light&&!effectiveReducedEffects()){ctx.fillStyle='rgba(255,203,117,'+fleet.light*.61+')';ctx.fillRect(0,0,W,H)}
     ctx.fillStyle=black;ctx.fillRect(0,0,W,H*.086);ctx.fillRect(0,H*.914,W,H*.086);
     word('DREADJAW DOWN!',W/2,H*.815,48*u,gold,'center',9*u);return;
   }
@@ -6064,8 +6103,9 @@ function duration(t){return Math.floor(t/60)+':'+('0'+Math.floor(t%60)).slice(-2
 function overlayState(){
   const title=state==='title',res=state==='win'||state==='lost',pause=state==='paused',fly=state==='battle'||state==='launch';
   if(title&&!$('operations').hidden)return;
-  $('bench').hidden=!bench;$('rangeButton').hidden=!title;$('creditsButton').hidden=!title;$('localeToggle').hidden=!title&&!pause;
+  $('bench').hidden=!bench;$('rangeButton').hidden=!title;$('creditsButton').hidden=!title;$('settingsButton').hidden=!title&&!pause;$('localeToggle').hidden=!title&&!pause;
   if(!title)$('credits').hidden=true;
+  if(!title&&!pause)$('settings').hidden=true;
   $('lobby').hidden=!title;$('tools').hidden=fly;$('help').hidden=!title&&!pause;
   $('veil').hidden=!res&&!pause;$('handling').hidden=!pause;
   $('fire').disabled=!title;$('firelabel').textContent=title?(locale==='vi'?'Bắn thử':'Test fire'):tr('fire');
@@ -6108,7 +6148,9 @@ function closeCredits(){
   $('credits').hidden=true;
   $('creditsButton').focus();
 }
+function closeSettings(){$('settings').hidden=true;$('settingsButton').focus()}
 function command(code){
+  if(!$('settings').hidden&&code==='Escape'){closeSettings();return}
   if(!$('credits').hidden&&code==='Escape'){closeCredits();return}
   if(state==='title'&&code==='KeyB'){showBoard(true);return}
   if(code==='KeyM'){mute();return}
@@ -6150,7 +6192,21 @@ function input(){
   $('creditsButton').onclick=()=>{$('credits').hidden=false;$('creditsClose').focus()};
   $('creditsClose').onclick=closeCredits;$('creditsDone').onclick=closeCredits;
   $('credits').onclick=e=>{if(e.target===$('credits'))closeCredits()};
-  $('localeToggle').onclick=()=>{locale=locale==='vi'?'en':'vi';setLocale(locale);onLocaleChange(locale);applyLocale();if(!$('operations').hidden)paintBoard();else overlayState()};
+  $('settingsButton').onclick=openSettings;
+  $('settingsClose').onclick=closeSettings;$('settingsDone').onclick=closeSettings;
+  $('settings').onclick=e=>{if(e.target===$('settings'))closeSettings()};
+  for(const key of ['master','music','sfx','ambience'])$(key+'Volume').oninput=e=>{
+    preferences.audio[key]=Number(e.target.value)/100;
+    $(key+'Value').value=e.target.value+'%';savePreferences();sound.unlock();sound.setLevels(preferences.audio);
+  };
+  $('settingsLanguage').onchange=e=>{
+    locale=e.target.value==='en'?'en':'vi';preferences.locale=locale;savePreferences();setLocale(locale);onLocaleChange(locale);applyLocale();renderSettings();
+    if(!$('operations').hidden)paintBoard();
+  };
+  $('graphicsQuality').onchange=e=>{preferences.quality=['low','balanced','high'].includes(e.target.value)?e.target.value:'high';savePreferences();resize()};
+  $('reduceEffects').onchange=e=>{preferences.reduceEffects=e.target.checked;savePreferences()};
+  document.querySelectorAll('[data-setting-sensitivity]').forEach(el=>el.onclick=()=>setSensitivity(Number(el.dataset.settingSensitivity)));
+  $('localeToggle').onclick=()=>{locale=locale==='vi'?'en':'vi';preferences.locale=locale;savePreferences();setLocale(locale);onLocaleChange(locale);applyLocale();if(!$('operations').hidden)paintBoard();else overlayState()};
   $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}};
   addEventListener('keydown',e=>{
     if(e.metaKey||e.altKey||e.ctrlKey)return;
@@ -6249,7 +6305,7 @@ function run(ms){
     if(dt>0){
       frameSeconds+=dt;frameCount++;
       if(frameSeconds>1.11){
-        const fps=frameCount/frameSeconds,top=Math.min(pixel,1.53,Math.sqrt(2650000/(W*H)));
+        const fps=frameCount/frameSeconds,top=Math.min(pixel,qualityCap(),Math.sqrt(2650000/(W*H)));
         const step=fps<46?-.114:fps>58?.06:0;
         const n=clamp(ratio+step,Math.min(top,.59),top);
         if(Math.abs(n-ratio)>.023){ratio=n;resolution()}

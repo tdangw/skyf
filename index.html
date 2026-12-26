@@ -45,6 +45,7 @@
   <button id="skyToggle" class="tool" title="Cycle sky and lighting (V)" aria-label="Cycle sky and lighting"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1V3 M12 21V23 M1 12H3 M21 12H23 M4 4L5.5 5.5 M18.5 18.5L20 20 M4 20L5.5 18.5 M18.5 5.5L20 4"/></svg><span id="skyName">AUTO SKY</span><b>V</b></button>
   <button id="sound" class="tool" title="Toggle audio (M)" aria-label="Mute" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M1 9H5L11 4V20L5 15H1Z" fill="currentColor" stroke="none"/><path class="on" d="M15 8 Q18 12 15 16 M19 5 Q25 12 19 19"/><path class="off" d="M15 9L21 15M15 15L21 9"/></svg>M</button>
   <button id="creditsButton" class="tool" type="button" aria-label="Credits">i</button>
+  <button id="settingsButton" class="tool" type="button" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.7 7.7 0 0 0-2.6-1.5L14 2h-4l-.4 3a7.7 7.7 0 0 0-2.6 1.5l-2.4-1-2 3.5 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.7 7.7 0 0 0 2.6 1.5l.4 3h4l.4-3a7.7 7.7 0 0 0 2.6-1.5l2.4 1 2-3.5z"/></svg></button>
   <button id="full" class="tool" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/></svg></button>
 </div>
 <section id="credits" hidden role="dialog" aria-modal="true" aria-labelledby="creditsHeading">
@@ -55,6 +56,25 @@
   <p><span id="creditDevelopment">Further development by</span> <strong>tdangw</strong></p>
   <a id="creditSourceLink" class="creditSource" href="https://x.com/vib3coded/status/2134755055027061119" target="_blank" rel="noopener noreferrer">View the original post on X ↗</a>
   <button id="creditsDone" type="button">CLOSE</button>
+ </div>
+</section>
+<section id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
+ <div id="settingsCard">
+  <header><small>SKYFIRE &nbsp; / &nbsp; SETTINGS</small><button id="settingsClose" class="tool" type="button" aria-label="Close">×</button></header>
+  <h2 id="settingsHeading">SETTINGS</h2>
+  <div class="settingSection"><h3 id="settingsAudioHeading">AUDIO</h3>
+   <label class="settingRange"><span id="masterLabel">Master volume</span><input id="masterVolume" type="range" min="0" max="100" step="1"><output id="masterValue"></output></label>
+   <label class="settingRange"><span id="musicLabel">Music</span><input id="musicVolume" type="range" min="0" max="100" step="1"><output id="musicValue"></output></label>
+   <label class="settingRange"><span id="sfxLabel">Sound effects</span><input id="sfxVolume" type="range" min="0" max="100" step="1"><output id="sfxValue"></output></label>
+   <label class="settingRange"><span id="ambienceLabel">Ambience</span><input id="ambienceVolume" type="range" min="0" max="100" step="1"><output id="ambienceValue"></output></label>
+  </div>
+  <div class="settingGrid">
+   <label class="settingSelect"><span id="settingsLanguageLabel">Language</span><select id="settingsLanguage"><option value="vi">Tiếng Việt</option><option value="en">English</option></select></label>
+   <label class="settingSelect"><span id="qualityLabel">Graphics quality</span><select id="graphicsQuality"><option value="low">LOW</option><option value="balanced">BALANCED</option><option value="high">HIGH</option></select></label>
+  </div>
+  <div class="settingSensitivity"><span id="settingsSensitivityLabel">Control sensitivity</span><div role="group" aria-label="Control sensitivity"><button type="button" data-setting-sensitivity="0">SOFT</button><button type="button" data-setting-sensitivity="1">BALANCED</button><button type="button" data-setting-sensitivity="2">QUICK</button></div></div>
+  <label class="settingToggle"><input id="reduceEffects" type="checkbox"><span id="reduceEffectsLabel">Reduce motion and visual effects</span></label>
+  <button id="settingsDone" type="button">CLOSE</button>
  </div>
 </section>
 <div id="help" hidden>

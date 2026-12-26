@@ -256,7 +256,7 @@
 - `[DONE]` **R1.8.1** Sửa input touch đa điểm: mỗi pointer có trạng thái riêng, `pointerup/cancel/lostpointercapture` chỉ thả đúng nút và nhiều pointer cùng một action không làm phím nhả sớm. `typecheck` và 24/24 test pass; kiểm thử thiết bị mobile thực tế vẫn thuộc QA.2.
 - `[DONE]` **R1.8.2** Loot bật/nảy bằng impulse và gravity có damping, sau 1,05 giây mới vào pickup radius thì hút theo cubic Bezier; tái sử dụng vector điều khiển theo pickup, chuyển động dựa trên `dt`. `typecheck` và 25/25 test pass.
 - `[DONE]` **R1.8.3** Thêm panel Credits/About song ngữ: ghi dự án gốc được chia sẻ bởi @vib3coded, phát triển tiếp bởi tdangw, có link bài X và không tuyên bố license. `typecheck` và 25/25 test pass.
-- `[TODO]` **R1.8.4** Thêm menu Settings đầy đủ, lưu lựa chọn: Master/Music/SFX, ngôn ngữ, độ nhạy điều khiển, chất lượng hình ảnh/FPS và giảm hiệu ứng. Audio controls nối với các bus của `AudioEngine` sau khi M0.4.3 sẵn sàng.
+- `[DONE]` **R1.8.4** Thêm Settings song ngữ, lưu lựa chọn: Master/Music/SFX/Ambience, ngôn ngữ, độ nhạy, chất lượng render (Low/Balanced/High) và giảm hiệu ứng; nối volume sliders vào AudioEngine buses. Music bus sẵn sàng nhưng BGM còn chờ M5.3. `typecheck`, 25/25 test, web build và offline build pass.
 
 ### M3 bổ sung — Pilot Roster & Character Selection (đã chốt hướng)
 - `[TODO]` **M3.8** Cho chọn phi công ở Hangar và lưu lựa chọn; mỗi phi công có passive modifier riêng theo các nhóm Speed, Damage, HP và MP. Khai báo dữ liệu trong config để cân bằng mà không gắn chỉ số vào model.
@@ -275,4 +275,5 @@
 | 2026-12-26 | `R1.8.2` | `[DONE]` | Thêm loot pop/bounce có gravity + damping, sau đó cubic Bezier curved magnet trong pickup radius; thêm regression test cho nảy, đường cong và thu đúng một lần. `npm run typecheck` pass, `npm test -- --run` 25/25 pass. |
 | 2026-12-26 | `R1.8.3` | `[DONE]` | Thêm panel Credits/About song ngữ ở Hangar, liên kết @vib3coded và bài nguồn X, ghi further development by tdangw. `npm run typecheck` pass, `npm test -- --run` 25/25 pass. |
 | 2026-12-26 | `M0.4.3a` | `[DONE]` | Thêm AudioEngine mixer 4 bus và chuyển runtime sound effects sang SFX, engine/wind/prop sang Ambience; giữ default master mix gần mức cũ. `npm run typecheck` pass, `npm test -- --run` 25/25 pass. |
+| 2026-12-26 | `R1.8.4` | `[DONE]` | Thêm Settings panel song ngữ với 4 volume buses, lưu local preferences, ngôn ngữ, độ nhạy, render quality cap và reduced effects; web/offline build pass, typecheck pass, test 25/25 pass. BGM sẽ dùng Music bus khi M5.3 thêm nhạc. |
 

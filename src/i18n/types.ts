@@ -35,11 +35,17 @@ export interface TranslationTable {
   credits: string;
   creditsTitle: string;
   creditOrigin: string;
+  creditOriginalBy: string;
   creditDevelopment: string;
+  creditDeveloperBy: string;
+  creditLibraries: string;
   viewSourcePost: string;
+  viewFullLicenses: string;
+  licensesTitle: string;
   close: string;
   settings: string;
   settingsTitle: string;
+  settingsControls: string;
   audio: string;
   masterVolume: string;
   musicVolume: string;
@@ -49,6 +55,9 @@ export interface TranslationTable {
   graphicsQuality: string;
   settingsSensitivity: string;
   reduceEffects: string;
+  sensitivitySoft: string;
+  sensitivityBalanced: string;
+  sensitivityQuick: string;
 }
 
 export type TranslationKey = keyof TranslationTable;

@@ -50,31 +50,38 @@
 </div>
 <section id="credits" hidden role="dialog" aria-modal="true" aria-labelledby="creditsHeading">
  <div id="creditsCard">
-  <header><small>SKYFIRE &nbsp; / &nbsp; CREDITS</small><button id="creditsClose" class="tool" type="button" aria-label="Close">×</button></header>
-  <h2 id="creditsHeading">PROJECT CREDITS</h2>
-  <p><span id="creditOrigin">Original project shared by</span> <a href="https://x.com/vib3coded" target="_blank" rel="noopener noreferrer">@vib3coded</a></p>
-  <p><span id="creditDevelopment">Further development by</span> <strong>tdangw</strong></p>
-  <a id="creditSourceLink" class="creditSource" href="https://x.com/vib3coded/status/2134755055027061119" target="_blank" rel="noopener noreferrer">View the original post on X ↗</a>
-  <button id="creditsDone" type="button">CLOSE</button>
+  <header><small>SKYFIRE &nbsp; // &nbsp; INFORMATION</small><button id="creditsClose" class="popupClose" type="button" aria-label="Close">×</button></header>
+  <h2 id="creditsHeading">CREDITS</h2>
+  <div class="creditRows">
+   <article class="creditRow conceptRow"><div class="creditBadge">✦</div><div class="creditCopy"><h3 id="creditOrigin">ORIGINAL CONCEPT / PROTOTYPE</h3><p><span id="creditOriginalBy">Shared by</span> <a href="https://x.com/vib3coded" target="_blank" rel="noopener noreferrer">@vib3coded</a></p></div><a id="creditSourceLink" class="creditAction" href="https://x.com/vib3coded/status/2134755055027061119" target="_blank" rel="noopener noreferrer">VIEW ORIGINAL ↗</a></article>
+   <article class="creditRow buildRow"><div class="creditBadge">⚙</div><div class="creditCopy"><h3 id="creditDevelopment">BUILD &amp; EXTENSIONS</h3><p><span id="creditDeveloperBy">Developed by</span> <strong>tdangw</strong></p></div></article>
+   <article class="creditRow licenseRow"><div class="creditBadge">⌘</div><div class="creditCopy"><h3 id="creditLibraries">LIBRARIES &amp; RESOURCES</h3><p>Three.js — MIT License<br>Russo One — SIL Open Font License 1.1</p><button id="licensesOpen" class="creditAction" type="button">VIEW FULL LICENSES</button></div></article>
+  </div>
  </div>
 </section>
 <section id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
  <div id="settingsCard">
-  <header><small>SKYFIRE &nbsp; / &nbsp; SETTINGS</small><button id="settingsClose" class="tool" type="button" aria-label="Close">×</button></header>
+  <header><small>SKYFIRE &nbsp; // &nbsp; SYSTEM</small><button id="settingsClose" class="popupClose" type="button" aria-label="Close">×</button></header>
   <h2 id="settingsHeading">SETTINGS</h2>
-  <div class="settingSection"><h3 id="settingsAudioHeading">AUDIO</h3>
+  <div class="settingsColumns"><section class="settingSection"><h3 id="settingsAudioHeading">AUDIO</h3>
    <label class="settingRange"><span id="masterLabel">Master volume</span><input id="masterVolume" type="range" min="0" max="100" step="1"><output id="masterValue"></output></label>
    <label class="settingRange"><span id="musicLabel">Music</span><input id="musicVolume" type="range" min="0" max="100" step="1"><output id="musicValue"></output></label>
    <label class="settingRange"><span id="sfxLabel">Sound effects</span><input id="sfxVolume" type="range" min="0" max="100" step="1"><output id="sfxValue"></output></label>
    <label class="settingRange"><span id="ambienceLabel">Ambience</span><input id="ambienceVolume" type="range" min="0" max="100" step="1"><output id="ambienceValue"></output></label>
-  </div>
-  <div class="settingGrid">
+  </section><section class="settingSection settingControls">
+   <h3 id="settingsControlsHeading">CONTROLS &amp; DISPLAY</h3>
    <label class="settingSelect"><span id="settingsLanguageLabel">Language</span><select id="settingsLanguage"><option value="vi">Tiếng Việt</option><option value="en">English</option></select></label>
    <label class="settingSelect"><span id="qualityLabel">Graphics quality</span><select id="graphicsQuality"><option value="low">LOW</option><option value="balanced">BALANCED</option><option value="high">HIGH</option></select></label>
-  </div>
-  <div class="settingSensitivity"><span id="settingsSensitivityLabel">Control sensitivity</span><div role="group" aria-label="Control sensitivity"><button type="button" data-setting-sensitivity="0">SOFT</button><button type="button" data-setting-sensitivity="1">BALANCED</button><button type="button" data-setting-sensitivity="2">QUICK</button></div></div>
-  <label class="settingToggle"><input id="reduceEffects" type="checkbox"><span id="reduceEffectsLabel">Reduce motion and visual effects</span></label>
-  <button id="settingsDone" type="button">CLOSE</button>
+   <div class="settingSensitivity"><span id="settingsSensitivityLabel">Control sensitivity</span><div role="group" aria-label="Control sensitivity"><button type="button" data-setting-sensitivity="0">SOFT</button><button type="button" data-setting-sensitivity="1">BALANCED</button><button type="button" data-setting-sensitivity="2">QUICK</button></div></div>
+   <label class="settingToggle"><input id="reduceEffects" type="checkbox"><span id="reduceEffectsLabel">Reduce motion and visual effects</span></label>
+  </section></div>
+ </div>
+</section>
+<section id="licenses" hidden role="dialog" aria-modal="true" aria-labelledby="licensesHeading">
+ <div id="licensesCard"><header><small>SKYFIRE &nbsp; // &nbsp; LEGAL NOTICES</small><button id="licensesClose" class="popupClose" type="button" aria-label="Close">×</button></header>
+  <h2 id="licensesHeading">THIRD-PARTY LICENSES</h2>
+  <section class="licenseText"><h3>Three.js — MIT License</h3><pre id="threeLicenseText"></pre></section>
+  <section class="licenseText"><h3>Russo One — SIL Open Font License 1.1</h3><pre id="russoLicenseText"></pre></section>
  </div>
 </section>
 <div id="help" hidden>

@@ -5,6 +5,7 @@ import type { LootReward } from '../systems/LootSystem';
 export interface MountRuntimeOptions {
   THREE: typeof THREE_NS;
   cloudTextureUrl: string;
+  thirdPartyLicenses: string;
   locale: Locale;
   onLocaleChange: (locale: Locale) => void;
   onLootCollected: (reward: LootReward) => void;

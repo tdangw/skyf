@@ -262,6 +262,7 @@
 - `[DONE]` **R1.8.4** Thêm Settings song ngữ, lưu lựa chọn: Master/Music/SFX/Ambience, ngôn ngữ, độ nhạy, chất lượng render (Low/Balanced/High) và giảm hiệu ứng; nối volume sliders vào AudioEngine buses. Music bus sẵn sàng nhưng BGM còn chờ M5.3. `typecheck`, 25/25 test, web build và offline build pass.
 - `[DONE]` **R1.8.5** Sửa lỗi BLACK ACES/corridor: đổi `{x,y,z}` từ `corridorSpawnPosition` thành `THREE.Vector3` trước khi gọi `spawnPlane`/`enemy`, tránh `pos.clone is not a function`. `typecheck`, 25/25 test và web build pass.
 - `[DONE]` **R1.8.6** Khôi phục riêng `BLACK ACES` về `flightMode: 'arena'` như bản gốc để giữ bay lượn tự do. Corridor implementation/config được lưu trữ, không phải phase tương lai đã lên lịch; chỉ xem xét lại nếu người dùng duyệt lại. Ba mission arena khác không đổi.
+- `[DONE]` **R1.8.7** Đồng bộ lại popup Settings/Credits theo khung UI game, gọn cho mobile, mỗi popup một nút X. Credits dùng nhãn Original Concept / Prototype và Build & Extensions; bổ sung Three.js MIT, Russo One SIL OFL 1.1 cùng modal toàn văn lấy từ notice đã đóng gói. Typecheck, 25/25 test, web/offline build pass.
 
 ### M3 bổ sung — Pilot Roster & Character Selection (đã chốt hướng)
 - `[TODO]` **M3.8** Cho chọn phi công ở Hangar và lưu lựa chọn; mỗi phi công có passive modifier riêng theo các nhóm Speed, Damage, HP và MP. Khai báo dữ liệu trong config để cân bằng mà không gắn chỉ số vào model.
@@ -292,4 +293,5 @@
 | 2026-12-26 | `R1.8.5` | `[DONE]` | Sửa BLACK ACES corridor wave spawn: convert lane coordinate object sang Three.js Vector3 trước khi truyền vào `spawnPlane`, loại lỗi `pos.clone is not a function`. `npm run typecheck`, 25/25 test, `npm run build` pass. |
 | 2026-12-26 | `R1.8.6` | `[DONE]` | Sau phản hồi playtest, đổi riêng BLACK ACES về arena bay tự do; test mission map xác nhận cả bốn mission là arena. Corridor code và phase trước vẫn được giữ để tránh mất công việc đã commit. |
 | 2026-12-26 | `PLAN-REBASE` | `[DONE]` | Đặt lại nguồn chuẩn kế hoạch: mọi mission dùng arena; corridor/R1.3/R1.4 và corridor sample R1.6 được đánh dấu archived/deferred, không bật lại nếu chưa được duyệt. Hướng tiếp tục là M1 progression rồi M3 Shop/Forge/Character Panel; giữ nguyên lịch sử và code đã commit. |
+| 2026-12-26 | `R1.8.7` | `[DONE]` | Làm lại popup Settings/Credits cho mobile theo style popup game; bỏ nút đóng dưới, giữ X trên; thêm role credits và mở full MIT/OFL notices trong modal. `typecheck`, 25/25 test, web/offline build pass. |
 

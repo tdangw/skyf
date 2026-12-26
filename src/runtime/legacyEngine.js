@@ -16,7 +16,7 @@ import { LootSystem } from '../systems/LootSystem';
 import { ObstacleSystem } from '../systems/ObstacleSystem';
 import { CORRIDOR_FLIGHT, corridorSpawnPosition, getCorridorProgress, isCorridorEnemyAhead, moveCorridorAxes, selectCorridorApproachers } from '../systems/CorridorFlight';
 
-export async function mountSkyRaidersRuntime({ THREE, cloudTextureUrl, locale: initialLocale, onLocaleChange, onLootCollected }) {
+export async function mountSkyRaidersRuntime({ THREE, cloudTextureUrl, thirdPartyLicenses, locale: initialLocale, onLocaleChange, onLootCollected }) {
 await document.fonts.load('32px Russo');
 'use strict';
 let locale=initialLocale;
@@ -50,18 +50,26 @@ function applyLocale(){
   $('creditsButton').setAttribute('aria-label',tr('credits'));
   $('creditsHeading').textContent=tr('creditsTitle');
   $('creditOrigin').textContent=tr('creditOrigin');
+  $('creditOriginalBy').textContent=tr('creditOriginalBy');
   $('creditDevelopment').textContent=tr('creditDevelopment');
+  $('creditDeveloperBy').textContent=tr('creditDeveloperBy');
+  $('creditLibraries').textContent=tr('creditLibraries');
   $('creditSourceLink').textContent=tr('viewSourcePost');
   $('creditsClose').setAttribute('aria-label',tr('close'));
-  $('creditsDone').textContent=tr('close');
+  $('licensesOpen').textContent=tr('viewFullLicenses');
+  $('licensesHeading').textContent=tr('licensesTitle');$('licensesClose').setAttribute('aria-label',tr('close'));
   $('settingsButton').setAttribute('aria-label',tr('settings'));
   $('settingsHeading').textContent=tr('settingsTitle');
+  $('settingsControlsHeading').textContent=tr('settingsControls');
   $('settingsAudioHeading').textContent=tr('audio');
   $('masterLabel').textContent=tr('masterVolume');$('musicLabel').textContent=tr('musicVolume');
   $('sfxLabel').textContent=tr('sfxVolume');$('ambienceLabel').textContent=tr('ambienceVolume');
   $('settingsLanguageLabel').textContent=tr('settingsLanguage');$('qualityLabel').textContent=tr('graphicsQuality');
   $('settingsSensitivityLabel').textContent=tr('settingsSensitivity');$('reduceEffectsLabel').textContent=tr('reduceEffects');
-  $('settingsClose').setAttribute('aria-label',tr('close'));$('settingsDone').textContent=tr('close');
+  document.querySelector('[data-setting-sensitivity="0"]').textContent=tr('sensitivitySoft');
+  document.querySelector('[data-setting-sensitivity="1"]').textContent=tr('sensitivityBalanced');
+  document.querySelector('[data-setting-sensitivity="2"]').textContent=tr('sensitivityQuick');
+  $('settingsClose').setAttribute('aria-label',tr('close'));
 }
 const T = THREE, PI = Math.PI, TAU = PI * 2;
 const V = (x=0,y=0,z=0) => new T.Vector3(x,y,z);
@@ -3635,7 +3643,6 @@ function renderSettings(){
   document.querySelectorAll('[data-setting-sensitivity]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.settingSensitivity)===sensitivity)));
 }
 function openSettings(){renderSettings();$('settings').hidden=false;$('settingsClose').focus()}
-function closeSettings(){$('settings').hidden=true;$('settingsButton').focus()}
 function effectiveReducedEffects(){return preferences.reduceEffects||lowMotion.matches}
 function resetStick(p){
   p.horizontalTime=p.verticalTime=p.yawRate=p.pitchRate=p.steer=0;
@@ -6106,6 +6113,7 @@ function overlayState(){
   if(title&&!$('operations').hidden)return;
   $('bench').hidden=!bench;$('rangeButton').hidden=!title;$('creditsButton').hidden=!title;$('settingsButton').hidden=!title&&!pause;$('localeToggle').hidden=!title&&!pause;
   if(!title)$('credits').hidden=true;
+  if(!title)$('licenses').hidden=true;
   if(!title&&!pause)$('settings').hidden=true;
   $('lobby').hidden=!title;$('tools').hidden=fly;$('help').hidden=!title&&!pause;
   $('veil').hidden=!res&&!pause;$('handling').hidden=!pause;
@@ -6149,8 +6157,17 @@ function closeCredits(){
   $('credits').hidden=true;
   $('creditsButton').focus();
 }
+function openLicenses(){
+  const source=typeof thirdPartyLicenses==='string'?thirdPartyLicenses:'';
+  const marker=source.indexOf('The MIT License');
+  $('threeLicenseText').textContent=marker>=0?source.slice(marker).trim():'MIT license text is included with the project assets.';
+  $('russoLicenseText').textContent=marker>=0?source.slice(0,marker).trim():'SIL Open Font License 1.1 text is included with the project assets.';
+  $('licenses').hidden=false;$('licensesClose').focus();
+}
+function closeLicenses(){$('licenses').hidden=true;$('licensesOpen').focus()}
 function closeSettings(){$('settings').hidden=true;$('settingsButton').focus()}
 function command(code){
+  if(!$('licenses').hidden&&code==='Escape'){closeLicenses();return}
   if(!$('settings').hidden&&code==='Escape'){closeSettings();return}
   if(!$('credits').hidden&&code==='Escape'){closeCredits();return}
   if(state==='title'&&code==='KeyB'){showBoard(true);return}
@@ -6191,11 +6208,13 @@ function input(){
   $('start').onclick=start;$('again').onclick=()=>state==='paused'?pause():start();
   $('fire').onclick=demo;$('sound').onclick=mute;$('hangar').onclick=returnHome;$('touchPause').onclick=pause;
   $('creditsButton').onclick=()=>{$('credits').hidden=false;$('creditsClose').focus()};
-  $('creditsClose').onclick=closeCredits;$('creditsDone').onclick=closeCredits;
+  $('creditsClose').onclick=closeCredits;
   $('credits').onclick=e=>{if(e.target===$('credits'))closeCredits()};
   $('settingsButton').onclick=openSettings;
-  $('settingsClose').onclick=closeSettings;$('settingsDone').onclick=closeSettings;
+  $('settingsClose').onclick=closeSettings;
   $('settings').onclick=e=>{if(e.target===$('settings'))closeSettings()};
+  $('licensesOpen').onclick=openLicenses;$('licensesClose').onclick=closeLicenses;
+  $('licenses').onclick=e=>{if(e.target===$('licenses'))closeLicenses()};
   for(const key of ['master','music','sfx','ambience'])$(key+'Volume').oninput=e=>{
     preferences.audio[key]=Number(e.target.value)/100;
     $(key+'Value').value=e.target.value+'%';savePreferences();sound.unlock();sound.setLevels(preferences.audio);

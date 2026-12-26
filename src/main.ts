@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import './ui/styles/main.css';
 import cloudTextureUrl from './assets/textures/clouds.webp';
+import thirdPartyLicenses from './assets/fonts/OFL.txt?raw';
 import brandLogoUrl from './assets/brand/skyfire-logo.svg?url';
 import brandIconSvg from './assets/brand/skyfire-icon.svg?raw';
 import { mountSkyRaidersRuntime } from './runtime/legacyEngine.js';
@@ -29,6 +30,7 @@ if (icon) icon.href = brandIconUrl;
 void mountSkyRaidersRuntime({
   THREE,
   cloudTextureUrl,
+  thirdPartyLicenses,
   locale: save.locale,
   onLocaleChange: (locale) => {
     save.locale = locale;

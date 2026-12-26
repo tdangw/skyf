@@ -6034,10 +6034,25 @@ function wingGoal(e,goal,p,dist,side){
 
 let last=0,frameSeconds=0,frameCount=0;
 const mobileButtons=Array.from(document.querySelectorAll('[data-key]'));
+const mobilePointerKeys=new Map();
+const mobileKeyPointers=new Map();
+const mobileButtonPointers=new Map();
+function releaseMobilePointer(pointerId){
+  const active=mobilePointerKeys.get(pointerId);
+  if(!active)return;
+  mobilePointerKeys.delete(pointerId);
+  const keyPointers=mobileKeyPointers.get(active.code);
+  keyPointers?.delete(pointerId);
+  if(!keyPointers?.size){mobileKeyPointers.delete(active.code);keys.delete(active.code)}
+  const buttonPointers=mobileButtonPointers.get(active.button);
+  buttonPointers?.delete(pointerId);
+  if(!buttonPointers?.size){mobileButtonPointers.delete(active.button);active.button.classList.remove('active')}
+}
 function clearInput(){
   resetMouse();
   steeringEvents.length=0;keys.clear();stick.x=stick.y=trialEnd=0;
   $('stick').firstElementChild.style.transform='none';
+  mobilePointerKeys.clear();mobileKeyPointers.clear();mobileButtonPointers.clear();
   mobileButtons.forEach(b=>b.classList.remove('active'));
   if(player)player.tap=player.missile=0;
 }
@@ -6147,8 +6162,24 @@ function input(){
     resetMouse();if(!coarse){coarse=true;overlayState()}
   },{capture:true});
   for(const el of mobileButtons){
-    el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);el.classList.add('active');command(el.dataset.key)};
-    el.onlostpointercapture=()=>{keys.delete(el.dataset.key);el.classList.remove('active')};
+    el.onpointerdown=e=>{
+      e.preventDefault();
+      if(mobilePointerKeys.has(e.pointerId))return;
+      el.setPointerCapture(e.pointerId);
+      const code=el.dataset.key;
+      let keyPointers=mobileKeyPointers.get(code);
+      if(!keyPointers){keyPointers=new Set();mobileKeyPointers.set(code,keyPointers)}
+      const firstPress=keyPointers.size===0;
+      keyPointers.add(e.pointerId);keys.add(code);
+      mobilePointerKeys.set(e.pointerId,{code,button:el});
+      let buttonPointers=mobileButtonPointers.get(el);
+      if(!buttonPointers){buttonPointers=new Set();mobileButtonPointers.set(el,buttonPointers)}
+      buttonPointers.add(e.pointerId);el.classList.add('active');
+      if(firstPress)command(code);
+    };
+    el.onpointerup=e=>releaseMobilePointer(e.pointerId);
+    el.onpointercancel=e=>releaseMobilePointer(e.pointerId);
+    el.onlostpointercapture=e=>releaseMobilePointer(e.pointerId);
   }
   const pad=$('stick');
   const drag=e=>{

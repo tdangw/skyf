@@ -20,7 +20,8 @@ export interface TranslationTable {
   resume: string;
   flyAgain: string;
   paused: string;
-  raidComplete: string;
+  missionComplete: string;
+  missionFailed: string;
   shotDown: string;
   returnToHangar: string;
   sensitivity: string;

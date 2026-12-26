@@ -12,7 +12,7 @@ import { clamp, effectiveEnhanceChance, seededRng } from '../core/math';
 import { TypedEventBus } from '../core/EventBus';
 import { en } from '../i18n/en';
 import { vi } from '../i18n/vi';
-import { translateText } from '../i18n';
+import { getLocale, setLocale, t, translateText } from '../i18n';
 
 describe('Core Constants & Math Invariants', () => {
   it('enforces max simulation substep <= 1/90s', () => {
@@ -63,6 +63,22 @@ describe('Data Integrity (Materials, Assets, Audio)', () => {
     expect(translateText('RAIDER', 'vi')).toBe('RAIDER');
     expect(translateText('ACE', 'vi')).toBe('ACE');
     expect(translateText('WAVE 2   /   4 INBOUND', 'en')).toBe('WAVE 2   /   4 INBOUND');
+  });
+
+  it('uses contextual translations for mission result headings', () => {
+    const previousLocale = getLocale();
+    try {
+      setLocale('vi');
+      expect(t('missionComplete')).toBe('NHIỆM VỤ HOÀN TẤT!');
+      expect(t('missionFailed')).toBe('NHIỆM VỤ THẤT BẠI');
+      expect(t('shotDown')).toBe('BỊ BẮN HẠ');
+
+      setLocale('en');
+      expect(t('missionComplete')).toBe('MISSION COMPLETE!');
+      expect(t('missionFailed')).toBe('MISSION FAILED');
+    } finally {
+      setLocale(previousLocale);
+    }
   });
 
   it('matches material dictionary keys with def.id and has valid tags/tiers', () => {

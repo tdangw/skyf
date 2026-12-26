@@ -3597,7 +3597,7 @@ function renderSettings(){
   $('reduceEffects').checked=preferences.reduceEffects;
   document.querySelectorAll('[data-setting-sensitivity]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.settingSensitivity)===sensitivity)));
 }
-function openSettings(){renderSettings();$('settings').hidden=false;$('settingsClose').focus()}
+function openSettings(){renderSettings();$('settings').hidden=false;$('settingsClose').focus({preventScroll:true});$('settingsContent').scrollTop=0}
 function effectiveReducedEffects(){return preferences.reduceEffects||lowMotion.matches}
 function resetStick(p){
   p.horizontalTime=p.verticalTime=p.yawRate=p.pitchRate=p.steer=0;
@@ -5496,8 +5496,8 @@ function renderReport(paused){
   $('eyebrow').textContent=contracts[op].name+'   /   '+rules.name+'   /   '+hangar[picked].name.toUpperCase();
   if(paused)return;
   const r=reportCard;
-  $('heading').textContent=state==='win'?'MISSION COMPLETE!':
-    sortie.failed?'MISSION FAILED':'SHOT DOWN';
+  $('heading').textContent=state==='win'?tr('missionComplete'):
+    sortie.failed?tr('missionFailed'):tr('shotDown');
   const victory=['Dreadjaw is down. Brass Bay is clear.','All 12 gates cleared.','','BLACK ACES WIPED OUT.'];
   if(op===2)victory[op]='Freighter docked with '+Math.floor(100*sortie.cargo.hp/sortie.cargo.max)+'% hull.';
   $('tip').textContent=state==='win'?victory[op]:sortie.failed||player.cause||'No planes left';
@@ -6044,7 +6044,7 @@ function overlayState(){
   updateMouseDeck();
   if(!fly)ctx.clearRect(0,0,W,H);
   if(!res&&!pause)return;
-  $('heading').textContent=pause?tr('paused'):state==='win'?tr('raidComplete'):tr('shotDown');
+  $('heading').textContent=pause?tr('paused'):state==='win'?tr('missionComplete'):tr('shotDown');
   $('tip').textContent=table[stage][1]+'\n'+(coarse?'Roll to dodge fire':'Wheel click to roll   /   Hold wheel to boost');
   if(pause)$('tip').textContent+='\n'+specials[special].title.toUpperCase()+(coarse?'   /   SWAP':'   /   Wheel or 1–4 to switch');
   if(pause&&player.load.gun>=0)$('tip').textContent+='\n'+[upgrades[0][player.load.gun]?.name,upgrades[1][player.load.ammo]?.name].filter(Boolean).join(' + ');
@@ -6083,7 +6083,7 @@ function openLicenses(){
   const marker=source.indexOf('The MIT License');
   $('threeLicenseText').textContent=marker>=0?source.slice(marker).trim():'MIT license text is included with the project assets.';
   $('russoLicenseText').textContent=marker>=0?source.slice(0,marker).trim():'SIL Open Font License 1.1 text is included with the project assets.';
-  $('licenses').hidden=false;$('licensesClose').focus();
+  $('licenses').hidden=false;$('licensesClose').focus({preventScroll:true});$('licensesContent').scrollTop=0;
 }
 function closeLicenses(){$('licenses').hidden=true;$('licensesOpen').focus()}
 function closeSettings(){$('settings').hidden=true;$('settingsButton').focus()}
@@ -6128,7 +6128,7 @@ function input(){
   $('prev').onclick=()=>select(-1);$('next').onclick=()=>select(1);
   $('start').onclick=start;$('again').onclick=()=>state==='paused'?pause():start();
   $('fire').onclick=demo;$('sound').onclick=mute;$('hangar').onclick=returnHome;$('touchPause').onclick=pause;
-  $('creditsButton').onclick=()=>{$('credits').hidden=false;$('creditsClose').focus()};
+  $('creditsButton').onclick=()=>{$('credits').hidden=false;$('creditsClose').focus({preventScroll:true});$('creditsContent').scrollTop=0};
   $('creditsClose').onclick=closeCredits;
   $('credits').onclick=e=>{if(e.target===$('credits'))closeCredits()};
   $('settingsButton').onclick=openSettings;

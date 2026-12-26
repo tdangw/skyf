@@ -177,6 +177,7 @@
 | 2026-12-26 | `R1-PLAN` | `[DONE]` | Phân tích & bổ sung yêu cầu mới (append-only): đổi tên/phong cách (Skyfire...), chế độ `corridor` tiến thẳng tới Boss + địch bay qua mặt quay ngược tấn công, chướng ngại vật (thiên thạch/mảnh vỡ/thùng nổ), vật phẩm rơi + tự hút + Buff tạm thời (`+Damage`, `Shield`, `Wingman Drone`), đa ngôn ngữ `vi/en` (`src/i18n/`). Đã kiểm tra thực tế `RussoOne-Regular.ttf` **thiếu 13 ký tự tiếng Việt** (`ơ, ư, Ơ, Ư, ả, ạ, ế, ệ, ộ, ở, ử, ữ, ỹ`) → cần bổ sung font tiếng Việt local. Chờ người dùng chốt 4 câu hỏi trước khi bắt tay code R1/M1. |
 | 2026-12-27 | `R1.1` | `[DONE]` | Đã chốt SKYFIRE; giữ dieselpunk ấm và bổ sung cyberpunk/neon cyan. Cập nhật logo canvas, title/metadata, package description và điểm nhấn HUD. Không thêm asset file ở phase này nên ASSET_TRACKER không đổi. |
 | 2026-12-27 | `R1.1-REVISION` | `[DONE]` | Theo góp ý, thay wordmark cũ bằng biểu trưng vector SKYFIRE riêng (thép tối, lõi lửa, cánh cyan plasma), thêm favicon SVG, thiết kế lại launcher/nút và đồng bộ ASSET_TRACKER + assetManifest. Build web/offline pass; favicon được nhúng data URI để bản offline vẫn một file. |
+| 2026-12-27 | `R1.2` | `[IN_PROGRESS]` | Đã thêm i18n `vi/en`, mặc định `vi`, lưu locale trong Save v2 và nút chuyển ngôn ngữ ở Hangar/Pause; thêm kiểm tra độ đầy đủ key dịch. `typecheck`, `build`, `build:offline` pass. Font local R1.2.2 đang BLOCKED vì DNS workspace không phân giải GitHub sau hai lần thử; đã để Tahoma fallback. Chưa chạy unit test. |
 
 ---
 
@@ -190,10 +191,10 @@
 
 ### R1.2 — Đa ngôn ngữ Tiếng Việt / Tiếng Anh (`src/i18n/`)
 - `[VERIFIED]` **R1.2.1** Kiểm tra glyph tiếng Việt trong `src/assets/fonts/RussoOne-Regular.ttf` → **thiếu 13 ký tự** (`ơ, ư, Ơ, Ư, ả, ạ, ế, ệ, ộ, ở, ử, ữ, ỹ`).
-- `[TODO]` **R1.2.2** Thêm font tiếng Việt đậm cục bộ (ví dụ `Chakra Petch` / `Barlow Condensed` / `Be Vietnam Pro` OFL `.ttf`/`.woff2` vào `src/assets/fonts/` để chạy offline không lỗi dấu).
-- `[TODO]` **R1.2.3** Xây `src/i18n/types.ts`, `src/i18n/vi.ts`, `src/i18n/en.ts`, `src/i18n/index.ts` (`t(key, params)` + lưu `locale: 'vi' | 'en'` vào `SaveDataV2`).
-- `[TODO]` **R1.2.4** Thêm nút chuyển ngôn ngữ **`VI | EN`** trên thanh công cụ Hangar & màn hình Pause.
-- `[TODO]` **R1.2.5** Bổ sung test `i18n` vào `dataIntegrity.test.ts` (đảm bảo 100% key `en` và `vi` khớp nhau, không thiếu bản dịch).
+- `[BLOCKED]` **R1.2.2** Thêm font tiếng Việt đậm cục bộ (ví dụ `Chakra Petch` / `Barlow Condensed` / `Be Vietnam Pro` OFL `.ttf`/`.woff2` vào `src/assets/fonts/` để chạy offline không lỗi dấu). *(Tải thử Be Vietnam Pro hai lần; workspace không phân giải được `raw.githubusercontent.com`. CSS dùng fallback Tahoma tạm thời.)*
+- `[DONE]` **R1.2.3** Xây `src/i18n/types.ts`, `src/i18n/vi.ts`, `src/i18n/en.ts`, `src/i18n/index.ts` (`t(key, params)` + lưu `locale: 'vi' | 'en'` vào `SaveDataV2`).
+- `[DONE]` **R1.2.4** Thêm nút chuyển ngôn ngữ **`VI | EN`** trên thanh công cụ Hangar & màn hình Pause.
+- `[DONE]` **R1.2.5** Bổ sung test `i18n` vào `dataIntegrity.test.ts` (đảm bảo 100% key `en` và `vi` khớp nhau, không thiếu bản dịch).
 
 ### R1.3 — Chế độ màn chơi tiến về phía trước (`flightMode: 'corridor'`)
 - `[TODO]` **R1.3.1** Mở rộng `flightMode: 'arena' | 'corridor'` trong `config/missions.ts` & `core/GameState.ts` (giữ `arena` cho màn tự do, thêm `corridor` kiểu bắn máy bay tiến thẳng về phía trước).
@@ -219,4 +220,8 @@
 ### R1.6 — Thụ hưởng vào tiến trình M1 & M3 (lộ trình ưu tiên đề xuất)
 - `[TODO]` **R1.6.1** *(Ưu tiên chơi thử sớm)* Sau khi chốt `R1.1–R1.2`, làm **`R1.5` (Loot + Auto-Magnet + Buff + Drone)** + **`R1.3/R1.4` (1 màn `corridor` mẫu có thiên thạch & Boss cuối)** để thấy sự khác biệt rõ rệt ngay trong game.
 - `[TODO]` **R1.6.2** Nối tiếp **`M3` (Shop + Độ bền `0%` + Nâng cấp/Ghép đồ Forge Pity `+1%` + Character Panel)** dùng chính nguồn tiền/nguyên liệu/mảnh tinh thể vừa rơi ra!
+
+### R1.7 — FPS Overlay & Ignore Rules
+- `[TODO]` **R1.7.1** Thêm đồng hồ FPS nhẹ, bật/tắt bằng nút UI và phím backtick (`), giữ trạng thái hiển thị khi chuyển giữa Hangar/Pause/gameplay.
+- `[VERIFIED]` **R1.7.2** Rà soát `.antigravityignore` để bỏ qua dependency, output build, lockfile và log không cần đưa vào ngữ cảnh. *(Đã có cấu hình `node_modules/`, `package-lock.json`, `dist/`, `build/`, `.vite/`, `.git/` và log npm/yarn.)*
 

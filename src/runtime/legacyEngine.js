@@ -10,9 +10,22 @@
  *   KHÔNG nhồi chắp vá vào file này; từng phần của file này sẽ được tách dần sang `src/rendering/`,
  *   `src/gameplay/`, `src/audio/` và `src/ui/`.
  */
-export async function mountSkyRaidersRuntime({ THREE, cloudTextureUrl }) {
+import { setLocale, t } from '../i18n';
+
+export async function mountSkyRaidersRuntime({ THREE, cloudTextureUrl, locale: initialLocale, onLocaleChange }) {
 await document.fonts.load('32px Russo');
 'use strict';
+let locale=initialLocale;
+setLocale(locale);
+const tr=key=>t(key);
+function applyLocale(){
+  $('startLabel').textContent=tr('takeOff');$('missionLabel').textContent=tr('missions');
+  $('difficultyLabel').textContent=tr('difficulty');$('kitLabel').textContent=tr('flightKit');
+  $('opsBack').textContent=tr('backToHangar');$('opsGoLabel').textContent=tr('takeOff');
+  $('localeToggle').textContent=locale==='vi'?'VI | EN':'EN | VI';
+  $('localeToggle').setAttribute('aria-label',tr('languageToggleLabel'));
+  $('touchPause').setAttribute('aria-label',tr('paused'));
+}
 const T = THREE, PI = Math.PI, TAU = PI * 2;
 const V = (x=0,y=0,z=0) => new T.Vector3(x,y,z);
 const Y = V(0,1), clamp = (x,l=0,h=1) => Math.min(h, Math.max(l,x));
@@ -5851,24 +5864,24 @@ function duration(t){return Math.floor(t/60)+':'+('0'+Math.floor(t%60)).slice(-2
 function overlayState(){
   const title=state==='title',res=state==='win'||state==='lost',pause=state==='paused',fly=state==='battle'||state==='launch';
   if(title&&!$('operations').hidden)return;
-  $('bench').hidden=!bench;$('rangeButton').hidden=!title;
+  $('bench').hidden=!bench;$('rangeButton').hidden=!title;$('localeToggle').hidden=!title&&!pause;
   $('lobby').hidden=!title;$('tools').hidden=fly;$('help').hidden=!title&&!pause;
   $('veil').hidden=!res&&!pause;$('handling').hidden=!pause;
-  $('fire').disabled=!title;$('firelabel').textContent=title?'Test fire':'Fire';
+  $('fire').disabled=!title;$('firelabel').textContent=title?(locale==='vi'?'Bắn thử':'Test fire'):tr('fire');
   $('mobile').hidden=!coarse||!fly;$('touchPause').hidden=!coarse||!fly;
   $('touchTip').textContent=title?'Choose a special weapon  /  Drag to fly':'PURSUE tracks the target  /  SWAP changes weapons';
   updateMouseDeck();
   if(!fly)ctx.clearRect(0,0,W,H);
   if(!res&&!pause)return;
-  $('heading').textContent=pause?'PAUSED':state==='win'?'RAID COMPLETE':'SHOT DOWN';
+  $('heading').textContent=pause?tr('paused'):state==='win'?tr('raidComplete'):tr('shotDown');
   $('tip').textContent=table[stage][1]+'\n'+(coarse?'Roll to dodge fire':'Wheel click to roll   /   Hold wheel to boost');
   if(pause)$('tip').textContent+='\n'+specials[special].title.toUpperCase()+(coarse?'   /   SWAP':'   /   Wheel or 1–4 to switch');
   if(pause&&player.load.gun>=0)$('tip').textContent+='\n'+[upgrades[0][player.load.gun]?.name,upgrades[1][player.load.ammo]?.name].filter(Boolean).join(' + ');
   renderReport(pause);
   const result=pause?[['Time',duration(clock)],['Kills',kills],['Score',score]]:[['Time',duration(reportCard.time)],['Kills',kills],['Score',score],['Best',reportCard.best]];
   $('report').innerHTML=result.map(([n,v])=>'<div><small>'+n.toUpperCase()+'</small><span>'+v+'</span></div>').join('');
-  $('againLabel').textContent=pause?'RESUME':'FLY AGAIN';$('againKey').textContent=pause?'ESC':'ENTER ↵';
-  $('hangar').textContent=(coarse?'':'G  /  ')+'RETURN TO HANGAR';
+  $('againLabel').textContent=pause?tr('resume'):tr('flyAgain');$('againKey').textContent=pause?'ESC':'ENTER ↵';
+  $('hangar').textContent=(coarse?'':'G  /  ')+tr('returnToHangar');
 }
 function returnHome(){
   state='title';clearInput();sound.clear();sound.level();sound.drive(0,false,true);
@@ -5928,6 +5941,7 @@ function input(){
   $('prev').onclick=()=>select(-1);$('next').onclick=()=>select(1);
   $('start').onclick=start;$('again').onclick=()=>state==='paused'?pause():start();
   $('fire').onclick=demo;$('sound').onclick=mute;$('hangar').onclick=returnHome;$('touchPause').onclick=pause;
+  $('localeToggle').onclick=()=>{locale=locale==='vi'?'en':'vi';setLocale(locale);onLocaleChange(locale);applyLocale();overlayState()};
   $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}};
   addEventListener('keydown',e=>{
     if(e.metaKey||e.altKey||e.ctrlKey)return;
@@ -6024,7 +6038,7 @@ function run(ms){
   requestAnimationFrame(run);
 }
 sound.preheat();
-resize();makeCover();input();arena.visible=false;overlayState();
+resize();makeCover();input();arena.visible=false;applyLocale();overlayState();
 requestAnimationFrame(run);
 
 }

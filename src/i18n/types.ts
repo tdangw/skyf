@@ -1,0 +1,37 @@
+/**
+ * @module i18n/types
+ * @purpose Khai báo locale và tập khóa bản dịch được hỗ trợ trong UI.
+ * @owns Locale, TranslationKey, TranslationTable.
+ * @depends none
+ *
+ * @invariants Mỗi locale phải cung cấp chính xác mọi khóa trong TranslationTable.
+ * @failureModes Thiếu khóa sẽ bị TypeScript và kiểm tra khởi tạo bắt lỗi.
+ */
+
+export type Locale = 'vi' | 'en';
+
+export interface TranslationTable {
+  languageName: string;
+  takeOff: string;
+  missions: string;
+  difficulty: string;
+  flightKit: string;
+  backToHangar: string;
+  resume: string;
+  flyAgain: string;
+  paused: string;
+  raidComplete: string;
+  shotDown: string;
+  returnToHangar: string;
+  sensitivity: string;
+  fire: string;
+  special: string;
+  swap: string;
+  pursue: string;
+  roll: string;
+  boost: string;
+  languageToggleLabel: string;
+  fpsToggleLabel: string;
+}
+
+export type TranslationKey = keyof TranslationTable;

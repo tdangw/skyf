@@ -14,8 +14,8 @@
   <div id="brand">
     <img id="logo" alt="SKYFIRE — Metal Storm" width="1440" height="560">
     <div id="launch">
-      <button class="action" id="start"><span><i class="arrow"></i><i class="arrow"></i>TAKE OFF</span><span class="key">ENTER ↵</span></button>
-      <button id="brief" aria-label="Missions and difficulty" aria-haspopup="dialog"><span><b>MISSIONS</b><i>4</i></span><span id="missionChoice"></span><span class="opsChev">›</span></button>
+      <button class="action" id="start"><span><i class="arrow"></i><i class="arrow"></i><span id="startLabel">TAKE OFF</span></span><span class="key">ENTER ↵</span></button>
+      <button id="brief" aria-label="Missions and difficulty" aria-haspopup="dialog"><span><b id="missionLabel">MISSIONS</b><i>4</i></span><span id="missionChoice"></span><span class="opsChev">›</span></button>
     </div>
   </div>
   <div id="select">
@@ -35,9 +35,9 @@
   </div>
   <div id="missions" role="group" aria-label="Select a mission"></div>
   <div id="opsInfo"><div id="objectives"></div><div id="personal"></div></div>
-  <div class="strip"><span>DIFFICULTY</span><div id="levels" role="group" aria-label="Difficulty"></div><div id="levelTip"></div></div>
-  <div class="strip"><span>FLIGHT KIT</span><div id="kits" role="group" aria-label="Flight kit"></div><div id="kitTip"></div></div>
-  <div id="opsFoot"><button id="opsBack">BACK TO HANGAR</button><button id="opsGo" class="action"><span>TAKE OFF</span><span class="key">ENTER ↵</span></button></div>
+  <div class="strip"><span id="difficultyLabel">DIFFICULTY</span><div id="levels" role="group" aria-label="Difficulty"></div><div id="levelTip"></div></div>
+  <div class="strip"><span id="kitLabel">FLIGHT KIT</span><div id="kits" role="group" aria-label="Flight kit"></div><div id="kitTip"></div></div>
+  <div id="opsFoot"><button id="opsBack">BACK TO HANGAR</button><button id="opsGo" class="action"><span id="opsGoLabel">TAKE OFF</span><span class="key">ENTER ↵</span></button></div>
  </div>
 </section>
 <div id="tools" hidden>
@@ -58,6 +58,7 @@
   <button id="follow" data-key="KeyF">PURSUE</button><button id="roll" data-key="KeyE">ROLL</button><button id="boost" data-key="ShiftLeft">BOOST</button>
 </div>
 <button id="touchPause" aria-label="Pause" class="tool" hidden>Ⅱ</button>
+<button id="localeToggle" class="tool" type="button" aria-label="Change language" hidden>VI | EN</button>
 <div id="veil" hidden><section id="card">
  <div id="eyebrow"></div><h1 id="heading"></h1><div id="tip"></div>
  <div id="report"></div>

@@ -28,6 +28,11 @@ if (icon) icon.href = brandIconUrl;
 void mountSkyRaidersRuntime({
   THREE,
   cloudTextureUrl,
+  locale: save.locale,
+  onLocaleChange: (locale) => {
+    save.locale = locale;
+    persistSaveData(save);
+  },
 }).catch((error: unknown) => {
   console.error(error);
   const el = document.getElementById('startError');

@@ -2,7 +2,7 @@
 :root{--dark:#201a25;--paper:#fff1d1;--gold:#ffbf20;--red:#ef3618;--u:min(1vw,1.76vh)}
 :root{--plasma:#58f2d1;--ember:#ff6a2d}
 *{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#62c3e3;font-family:Russo,Impact,sans-serif;overflow:hidden;color:var(--dark);user-select:none}
+body{margin:0;background:#62c3e3;font-family:Russo,'Be Vietnam Pro',Tahoma,Impact,sans-serif;overflow:hidden;color:var(--dark);user-select:none}
 [hidden]{display:none!important}
 button{border:0;font:inherit;color:inherit;background:transparent;padding:0;cursor:pointer;outline-offset:5px}
 button:focus-visible{outline:3px solid var(--plasma);box-shadow:0 0 .65em #58f2d1a6}
@@ -71,6 +71,7 @@ h1{font-size:2.93em;transform:skew(-9deg);font-weight:400;margin:.081em 0 .152em
 #stick{position:absolute;bottom:4%;left:5%;width:clamp(98px,22vmin,159px);aspect-ratio:1;border:2px solid #fff1d1b5;background:#201a2560;border-radius:50%;pointer-events:auto}
 #stick i{position:absolute;top:31%;left:31%;width:38%;height:38%;border-radius:50%;background:#fff1d1c7;box-shadow:0 2px 2px #201a254a}
 #touchPause{position:fixed;top:2.65vh;right:2.52vw;font-size:clamp(11px,2.05vmin,14px);z-index:5}
+#localeToggle{position:fixed;top:2.65vh;left:2.52vw;width:auto;min-width:5.5em;padding:0 .7em;font-size:clamp(11px,1.8vmin,14px);z-index:15}
 @media(max-aspect-ratio:1/1){
  :root{--u:min(1.75vw,1.16vh)}
  #brand{left:50%;top:4.34%;width:min(67vw,43vh);transform:translateX(-50%)}

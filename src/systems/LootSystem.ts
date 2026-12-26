@@ -13,7 +13,7 @@
 import type * as THREE_NS from 'three';
 import { assertInvariant } from '../core/assert';
 
-export type LootKind = 'exp' | 'gold' | 'hp' | 'mp' | 'shard' | 'material' | 'blueprint';
+export type LootKind = 'exp' | 'gold' | 'hp' | 'mp' | 'shard' | 'material' | 'blueprint' | 'buff_damage' | 'buff_shield' | 'buff_wingman';
 export const LOOT_PICKUP_RADIUS = 42;
 export interface LootReward {
   kind: LootKind;
@@ -40,6 +40,9 @@ const COLORS: Readonly<Record<LootKind, number>> = {
   shard: 0x8af7ff,
   material: 0xb8c5d3,
   blueprint: 0x72ffc3,
+  buff_damage: 0xff7048,
+  buff_shield: 0x67d7ff,
+  buff_wingman: 0x72ffc3,
 };
 
 export class LootSystem {

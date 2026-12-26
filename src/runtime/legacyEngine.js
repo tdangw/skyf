@@ -55,6 +55,12 @@ const scene=new T.Scene(), camera=new T.PerspectiveCamera(62,1,.32,4700);
 const arena=new T.Group(), poster=new T.Group();
 scene.add(arena,poster);
 const lootSystem=new LootSystem(T,arena);
+const wingmanDrone=new T.Group();
+const droneCore=new T.Mesh(new T.SphereGeometry(1.7,12,8),new T.MeshStandardMaterial({color:0x72ffc3,emissive:0x227b70,emissiveIntensity:.72,roughness:.32}));
+const droneWingMaterial=new T.MeshStandardMaterial({color:0x254b59,metalness:.7,roughness:.3,emissive:0x12343d,emissiveIntensity:.5});
+wingmanDrone.add(droneCore);
+for(const side of [-1,1]){const wing=new T.Mesh(new T.BoxGeometry(3.2,.32,1.1),droneWingMaterial);wing.position.set(side*2.1,0,.15);wingmanDrone.add(wing)}
+wingmanDrone.visible=false;arena.add(wingmanDrone);
 const screenSize={value:new T.Vector2(1,1)}, clockUniform={value:0}, inkScale={value:1};
 const climate={value:new T.Vector4()},flashDir={value:new T.Vector3(-.52,.16,-1)};
 const ink=0x201a25, steel=0x47404b, snow=0xffebbf, coral=0xf3411c;
@@ -3200,13 +3206,16 @@ function reward(e){
   caption('+'+val,gold,1);
   if(e.type!=='mine'){
     const roll=rand();
-    const pickup=roll<.03
+    const pickup=roll<.025
       ?{kind:'blueprint',amount:1,id:'blueprint_'+e.type}
-      :roll<.13?{kind:'shard',amount:1}
-      :roll<.23?{kind:'hp',amount:24}
-      :roll<.33?{kind:'mp',amount:30}
-      :roll<.73?{kind:'material',amount:1,id:['scrap','aluminum','carbon','brassCoil','servoKit'][Math.floor(rand()*5)]}
-      :roll<.88?{kind:'gold',amount:Math.round(12+rand()*22)}
+      :roll<.075?{kind:'buff_damage',amount:10}
+      :roll<.125?{kind:'buff_shield',amount:12}
+      :roll<.175?{kind:'buff_wingman',amount:12}
+      :roll<.255?{kind:'shard',amount:1}
+      :roll<.325?{kind:'hp',amount:24}
+      :roll<.395?{kind:'mp',amount:30}
+      :roll<.755?{kind:'material',amount:1,id:['scrap','aluminum','carbon','brassCoil','servoKit'][Math.floor(rand()*5)]}
+      :roll<.885?{kind:'gold',amount:Math.round(12+rand()*22)}
       :{kind:'exp',amount:Math.round(8+rand()*14)};
     lootSystem.spawn(pickup,e.p,uid);
     if(!player.recover)player.hp=Math.min(player.kit.armor,player.hp+([10,5,2][level])+(e.obj?0:2));
@@ -3218,9 +3227,20 @@ function collectLoot(reward){
   sound.play('fx_pickup_loot',.78);
   if(reward.kind==='hp')player.hp=Math.min(player.kit.armor,player.hp+reward.amount);
   else if(reward.kind==='mp'){player.heat=Math.max(0,player.heat-reward.amount);player.jam=Math.max(0,player.jam-.55)}
+  else if(reward.kind==='buff_damage'){
+    player.damageBuff=Math.min(1.75,(player.damageBuff||1)+.25);player.damageBuffUntil=clock+reward.amount;
+  }
+  else if(reward.kind==='buff_shield'){
+    if(player.aegisUntil<=clock)player.aegis=0;
+    player.aegis=Math.min(120,(player.aegis||0)+60);player.aegisUntil=clock+reward.amount;
+  }
+  else if(reward.kind==='buff_wingman'){
+    player.wingmanUntil=Math.max(player.wingmanUntil||0,clock+reward.amount);
+    player.wingmanShotAt=Math.min(player.wingmanShotAt||clock,clock);
+  }
   else onLootCollected?.(reward);
-  const label=reward.kind==='material'?reward.id.toUpperCase():reward.kind.toUpperCase();
-  info('+'+reward.amount+' '+label,1.15);
+  const label=reward.kind==='material'?reward.id.toUpperCase():({buff_damage:'OVERCHARGE',buff_shield:'AEGIS',buff_wingman:'WINGMAN'})[reward.kind]||reward.kind.toUpperCase();
+  info(reward.kind.startsWith('buff_')?label+'  /  '+reward.amount+'s' : '+'+reward.amount+' '+label,1.15);
 }
 function wound(e,hit,where,explosive=false){
   if(!e||e.health<=0)return;
@@ -3228,6 +3248,7 @@ function wound(e,hit,where,explosive=false){
     if(!e.blink||e.blink<clock){particle(e.p,V(),.31,22,0x71ebff,'ring');e.blink=clock+.22}
     return;
   }
+  if(player.damageBuffUntil>clock)hit*=player.damageBuff;
   e.health-=hit;e.hurt=.135;impactTime=.132;
   if(op===3)updateShields(e);
   if(e.health>0){
@@ -3253,8 +3274,15 @@ function takeHit(hit,from,impact=false,cause='Enemy fire'){
   const p=player;
   if(p.recover||cinema||state!=='battle'||(impact?p.impact>0:(p.safe>0||p.rollAge>.081)))return;
   if(impact)p.impact=.67;
-  p.hp=Math.max(0,p.hp-(impact?hit:Math.max(1,Math.round(hit*rules.damage))));redTime=.425;quake=.234;p.safe=.51;
+  let incoming=impact?hit:Math.max(1,Math.round(hit*rules.damage));
+  if(p.aegis>0&&p.aegisUntil>clock){
+    const absorbed=Math.min(p.aegis,incoming);p.aegis-=absorbed;incoming-=absorbed;
+    if(absorbed>0)particle(p.p,V(),.22,15,0x67d7ff,'ring');
+  }
+  redTime=incoming>0?.425:.12;quake=incoming>0?.234:.08;p.safe=.51;
   damageSide=from?Math.sign(from.clone().sub(p.p).dot(p.r)):0;
+  if(incoming<=0){sound.play('snap',.42);return}
+  p.hp=Math.max(0,p.hp-incoming);
   sound.play('hit',1.038);
   if(p.hp)damagePlane(p,from,impact);
   if(!p.hp){
@@ -3470,6 +3498,21 @@ function projectiles(dt){
     if(done)rounds.splice(j,1);
   }
 }
+function tickWingman(){
+  if(!player.wingmanUntil||player.wingmanUntil<=clock){wingmanDrone.visible=false;return}
+  let target=null,nearest=390**2;
+  for(const e of targets){
+    if(!e.health||e.shielded)continue;
+    const distance=e.p.distanceToSquared(player.p);
+    if(distance<nearest){nearest=distance;target=e}
+  }
+  if(!target||clock<(player.wingmanShotAt||0))return;
+  player.wingmanShotAt=clock+.74;
+  const origin=player.p.clone().addScaledVector(player.r,14).addScaledVector(player.up,3);
+  wound(target,14,origin);
+  particle(origin.clone().lerp(target.p,.5),target.p.clone().sub(origin).normalize().multiplyScalar(45),.2,1.8,0x72ffc3,'spark');
+  sound.play('ping',.32,.42);
+}
 function battleStep(dt){
   clock+=dt;stageAge+=dt;
   chainLife=Math.max(0,chainLife-dt);
@@ -3483,6 +3526,7 @@ function battleStep(dt){
   if(op===1&&isClear()&&!player.recover){clearLeg(dt);return}
   chooseTarget();flight(dt);
   if(state!=='battle')return;
+  tickWingman();
   if(!cinema){planSquadron();enemies(dt);if(!cinema)projectiles(dt);chooseTarget()}
   if(sortie.failed){end(false);return}
   if(!player.recover&&!cinema&&isClear())clearLeg(dt);
@@ -4110,6 +4154,11 @@ function drawFlight(dt,snap=false){
   hero.position.copy(p.p).addScaledVector(p.up,Math.sin(t*4.6)*.087);
   hero.quaternion.copy(basis(p.r,p.up,p.f));hero.rotateZ(p.bank+p.spin);
   hero.rotateX(.035+.018*Math.cos(t*4.641));
+  wingmanDrone.visible=!!p.wingmanUntil&&p.wingmanUntil>clock&&!p.recover;
+  if(wingmanDrone.visible){
+    wingmanDrone.position.copy(p.p).addScaledVector(p.r,14).addScaledVector(p.up,3+Math.sin(t*3.1)*1.6);
+    wingmanDrone.quaternion.copy(basis(p.r,p.up,p.f));wingmanDrone.rotateZ(p.bank+p.spin);
+  }
   plane.head.rotation.y=-.493*p.steer;plane.head.rotation.z=-.16*p.bank;
   posePlane(plane,t,p.boost,p.shotAge,p.n,p.load);
   if(plane.pods)for(let i=0;i<4;i++)plane.pods[i].visible=special===i;

@@ -3102,7 +3102,7 @@ function tickWeapons(dt,p){
 
 
 const keys=new Set(),held=(...k)=>k.some(code=>keys.has(code)),stick={x:0,y:0};
-let state='title',previous,player=null,targets=[],mines=[],kills=0,score=0,stage=0,stageAge=0,clock=0,cleanup=0,countdown=0,mode='',corridorMovementActive=false,corridorState={startZ:0,progress:0},best=0;
+let state='title',previous,player=null,targets=[],mines=[],kills=0,score=0,stage=0,stageAge=0,clock=0,cleanup=0,countdown=0,mode='',corridorMovementActive=false,corridorState={startZ:0,progress:0,bossArena:false},best=0;
 let aiming=null,marker=null,cinema=0,quake=0,redTime=0,impactTime=0,callout='',callTime=0,offCourse=false,chain=0,chainLife=0,uid=0,damageSide=0;
 const SAVE='sky-raiders-storm-v1';
 try{best=Math.max(0,Number(localStorage.getItem(SAVE))||0)}catch{}
@@ -3176,7 +3176,7 @@ function start(){
   player={kit,plane,load:armament(kit),hp:kit.armor,p:V(0,48,422),v:V(0,0,-kit.v),speed:kit.v,bank:0,yaw:0,pitch:0,
     heat:0,spin:0,jam:0,delay:0,rocketCD:0,rollCD:0,rollAge:0,rollDir:0,reload:0,tap:0,missile:0,
     n:0,shotAge:10,safe:0,boost:false,charge:100,empty:false,lives:rules.lives,recover:0,smoke:0,steer:0,focus:false,cause:''};
-  corridorState={startZ:player.p.z,progress:0};
+  corridorState={startZ:player.p.z,progress:0,bossArena:false};
   if(op===1){player.p.y=109}
   if(op===2){player.p.y=126;player.p.z=468}
   corridorMovementActive=mode==='corridor';
@@ -3365,14 +3365,14 @@ function flight(dt){
   p.impact=Math.max(0,p.impact-dt);
   p.spin=p.rollAge?-TAU*p.rollDir*smooth(.673,0,p.rollAge):0;
   const mouseBoost=mouseThrottle(dt);
-  const acc=(held('ShiftLeft','ShiftRight')||mouseBoost)&&!p.empty;
+  const acc=(held('ShiftLeft','ShiftRight')||mouseBoost)&&!p.empty&&!corridorState.bossArena;
   if(acc!==p.boost&&acc)sound.play('boost',.742);
   p.boost=acc;p.charge=clamp(p.charge+dt*(acc?-29:kitId===1?23.8:17),0,100);
   if(!p.charge)p.empty=true;
   if(p.charge>21)p.empty=false;
   guidePlane(p,dt);
   const brake=p.focus&&!!marker&&op!==1&&clock>=p.extendUntil&&marker.dist<158&&marker.dist>18;
-  const speed=(p.kit.v+(acc?48:0))*(brake&&!acc?.623:1);
+  const speed=corridorMovementActive&&corridorState.bossArena?0:(p.kit.v+(acc?48:0))*(brake&&!acc?.623:1);
   p.speed=mix(p.speed,speed,damp(2.79,dt));
   orient(p);p.v.copy(p.f).multiplyScalar(p.speed);
   if(p.rollAge)p.v.addScaledVector(p.r,p.rollDir*55*Math.sin(PI*p.rollAge/.673));
@@ -3381,6 +3381,7 @@ function flight(dt){
     p.p.x=clamp(p.p.x,-CORRIDOR_FLIGHT.halfWidth,CORRIDOR_FLIGHT.halfWidth);
     p.p.y=clamp(p.p.y,CORRIDOR_FLIGHT.floorY,CORRIDOR_FLIGHT.ceilingY);
     corridorState.progress=getCorridorProgress(corridorState.startZ,p.p.z);
+    if(corridorState.progress>=1&&!corridorState.bossArena)enterCorridorBossArena();
   }
   p.p.y=clamp(p.p.y,-110,253);
   if(hitScenery(p,true))return;
@@ -5828,6 +5829,17 @@ function missionLeg(i){
   linkEscorts(leader,team.slice(1));
   // These interceptors defend the ace without adding extra shield links.
   coverFlight([HUNTER,HUNTER,ACE].slice(0,level+1),1.08);
+}
+function enterCorridorBossArena(){
+  corridorState.bossArena=true;corridorState.progress=1;
+  if(stage<2){
+    for(const e of targets)if(e.body.parent===arena)arena.remove(e.body);
+    targets=[];mines=[];rounds.length=0;
+    nextStage(2);
+  }
+  const gate=player.p.clone().addScaledVector(player.f,142);
+  particle(gate,V(),.82,46,0x67d7ff,'ring');
+  sound.play('wham',.74);info('BOSS PHASE ARENA  /  BLACK ACES',2.1);
 }
 function linkEscorts(leader,escorts){
   leader.shielded=true;leader.obj=false;

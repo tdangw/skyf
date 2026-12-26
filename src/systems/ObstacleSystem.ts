@@ -4,7 +4,7 @@
  * @owns ObstacleKind, ObstacleImpact, ObstacleSystem.
  * @depends three, core/assert, core/math
  *
- * @invariants Obstacles spawn ahead of the player, hazards warn before activation, and removed meshes release GPU resources.
+ * @invariants Obstacles spawn 380–520 m ahead, leave a lane >= 3 aircraft wingspans, warn before hazards activate, and release GPU resources on removal.
  * @failureModes Invalid dt or non-finite positions trigger dev invariants; unavailable materials are not loaded from external files.
  * @pre A Three.js scene and live player position are available.
  * @post Tick advances corridor obstacles, projectile hits can destroy breakable objects, and collision queries return typed impacts.
@@ -15,6 +15,22 @@ import { assertInvariant } from '../core/assert';
 import { clamp } from '../core/math';
 
 export type ObstacleKind = 'indestructible' | 'destructible' | 'hazard';
+
+export const CORRIDOR_OBSTACLE_POLICY = {
+  spawnDistance: 480,
+  minSpawnDistance: 380,
+  maxSpawnDistance: 520,
+  spawnInterval: 640,
+  lateralOffset: 58,
+  maxObstacleRadius: 23,
+  maxAircraftWingspan: 13.34,
+  clearanceMultiplier: 3,
+} as const;
+
+export function getObstacleClearance(halfWidth: number, lateralOffset: number, radius: number): number {
+  assertInvariant([halfWidth, lateralOffset, radius].every(Number.isFinite) && halfWidth > 0 && radius >= 0, 'ObstacleSystem.getObstacleClearance', 'corridor dimensions must be finite and valid');
+  return Math.max(halfWidth + lateralOffset - radius, halfWidth - lateralOffset - radius);
+}
 
 export interface ObstacleImpact {
   id: number;
@@ -42,8 +58,6 @@ interface ObstacleEntry {
 
 type Three = typeof THREE_NS;
 
-const SPAWN_DISTANCE = 480;
-const SPAWN_INTERVAL = 640;
 const WARN_DISTANCE = 235;
 const HAZARD_TELEGRAPH_SEC = 1.2;
 
@@ -53,12 +67,19 @@ export class ObstacleSystem {
   private serial = 0;
   private now = 0;
 
-  constructor(private readonly THREE: Three, private readonly scene: THREE_NS.Scene) {}
+  constructor(private readonly THREE: Three, private readonly scene: THREE_NS.Scene) {
+    assertInvariant(CORRIDOR_OBSTACLE_POLICY.spawnDistance >= CORRIDOR_OBSTACLE_POLICY.minSpawnDistance &&
+      CORRIDOR_OBSTACLE_POLICY.spawnDistance <= CORRIDOR_OBSTACLE_POLICY.maxSpawnDistance,
+    'ObstacleSystem.constructor', 'spawn distance must stay within the fairness range');
+    assertInvariant(getObstacleClearance(112, CORRIDOR_OBSTACLE_POLICY.lateralOffset, CORRIDOR_OBSTACLE_POLICY.maxObstacleRadius) >=
+      CORRIDOR_OBSTACLE_POLICY.clearanceMultiplier * CORRIDOR_OBSTACLE_POLICY.maxAircraftWingspan,
+    'ObstacleSystem.constructor', 'the open lane must fit three aircraft wingspans');
+  }
 
   reset(playerPosition: THREE_NS.Vector3): void {
     this.clear();
     this.now = 0;
-    this.nextZ = playerPosition.z - SPAWN_DISTANCE;
+    this.nextZ = playerPosition.z - CORRIDOR_OBSTACLE_POLICY.spawnDistance;
   }
 
   tick(
@@ -70,9 +91,9 @@ export class ObstacleSystem {
     assertInvariant(Number.isFinite(dt) && dt >= 0, 'ObstacleSystem.tick', 'dt must be finite and nonnegative');
     if (!corridor) return;
     this.now += dt;
-    while (this.nextZ >= playerPosition.z - SPAWN_DISTANCE) {
+    while (this.nextZ >= playerPosition.z - CORRIDOR_OBSTACLE_POLICY.spawnDistance) {
       this.spawn(this.nextZ);
-      this.nextZ -= SPAWN_INTERVAL;
+      this.nextZ -= CORRIDOR_OBSTACLE_POLICY.spawnInterval;
     }
     for (let i = this.entries.length - 1; i >= 0; i--) {
       const obstacle = this.entries[i];
@@ -141,7 +162,7 @@ export class ObstacleSystem {
     const kind: ObstacleKind = (this.serial % 3 === 0) ? 'indestructible' : (this.serial % 3 === 1) ? 'destructible' : 'hazard';
     const variant: ObstacleEntry['variant'] = kind === 'indestructible' ? 'pillar' : kind === 'hazard' ? 'hazard' : this.serial % 2 ? 'rock' : 'fuel';
     const side = this.serial % 2 === 0 ? -1 : 1;
-    const position = new this.THREE.Vector3(side * 58, [82, 104, 92][this.serial % 3], z);
+    const position = new this.THREE.Vector3(side * CORRIDOR_OBSTACLE_POLICY.lateralOffset, [82, 104, 92][this.serial % 3], z);
     const group = new this.THREE.Group();
     let geometry: THREE_NS.BufferGeometry;
     let material: THREE_NS.Material;

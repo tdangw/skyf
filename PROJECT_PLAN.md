@@ -210,7 +210,7 @@
 
 ### R1.4 — Chướng ngại vật trên không (`Obstacles`)
 - `[DONE]` **R1.4.1** Xây `systems/ObstacleSystem.ts` với 3 loại: `indestructible` (trụ thép/vách đá/xác tàu), `destructible` (thiên thạch/mảnh vỡ/thùng nhiên liệu nổ dây chuyền → rớt loot), `hazard` (sét/luồng lửa báo trước). *(Tích hợp pillar, debris, fuel drum có chain reaction, hazard telegraph 1,2 giây, collision và loot scrap vào corridor.)*
-- `[TODO]` **R1.4.2** Ràng buộc công bằng: khe hở tối thiểu `>= 3×` sải cánh máy bay, spawn đủ xa (`>= 380–520 m`) để luôn né/phá kịp.
+- `[DONE]` **R1.4.2** Ràng buộc công bằng: khe hở tối thiểu `>= 3×` sải cánh máy bay, spawn đủ xa (`>= 380–520 m`) để luôn né/phá kịp. *(Obstacle policy đặt spawn 480 m, clearance lớn nhất để vượt qua obstacle là 147 m so với yêu cầu 40,02 m cho aircraft wingspan 13,34 m; có invariant và test.)*
 
 ### R1.5 — Vật phẩm rơi ra, Tự hút (`Magnet`) & Vật phẩm Buff trong trận
 - `[DONE]` **R1.5.1** Triển khai `systems/LootSystem.ts` + 3D `WorldPickup` (EXP, GOLD, HP, MP, SHARD, nguyên liệu, blueprint) hiển thị trong arena và sẵn sàng cho corridor. *(Địch rơi loot 3D; thu bằng va chạm, lưu EXP/GOLD/nguyên liệu/mảnh/blueprint vào Save v2; HP hồi giáp, MP giảm nhiệt. Nhánh chuyển động corridor đã có trong API; sẽ được nối vào flightMode ở R1.3.)*
@@ -248,4 +248,5 @@
 | 2026-12-26 | `R1.3.6` | `[DONE]` | Giữ camera bám sau, tiến tự động -Z và né X/Y có giới hạn; spawn/AI giữ quy tắc phía trước. Gate pass: `typecheck`, 19/19 test, web build, offline build. |
 | 2026-12-26 | `R1.3.7` | `[DONE]` | Giới hạn hai địch áp sát cùng lúc, giữ các địch khác phía trước; cảnh báo wave và linked escort/shield ở wave cuối được giữ. Gate pass: `typecheck`, 20/20 test, web build, offline build. |
 | 2026-12-26 | `R1.4.1` | `[DONE]` | Thêm `ObstacleSystem.ts` với indestructible pillar, destructible rock/fuel drum (chain reaction + scrap loot), và hazard có telegraph; chỉ hoạt động trong corridor. Gate pass: `typecheck`, 23/23 test, web build, offline build. |
+| 2026-12-26 | `R1.4.2` | `[DONE]` | Khóa spawn distance 480 m (range 380–520 m) và kiểm tra lane clearance 147 m >= 3× wingspan tối đa 13,34 m; thêm invariant và test. Gate pass: `typecheck`, 24/24 test, web build, offline build. |
 

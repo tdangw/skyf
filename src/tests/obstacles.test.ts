@@ -4,9 +4,16 @@
  */
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { ObstacleSystem } from '../systems/ObstacleSystem';
+import { CORRIDOR_OBSTACLE_POLICY, getObstacleClearance, ObstacleSystem } from '../systems/ObstacleSystem';
 
 describe('ObstacleSystem', () => {
+  it('keeps a clear lane at least three aircraft wingspans wide and spawns 380–520 m ahead', () => {
+    expect(CORRIDOR_OBSTACLE_POLICY.spawnDistance).toBeGreaterThanOrEqual(CORRIDOR_OBSTACLE_POLICY.minSpawnDistance);
+    expect(CORRIDOR_OBSTACLE_POLICY.spawnDistance).toBeLessThanOrEqual(CORRIDOR_OBSTACLE_POLICY.maxSpawnDistance);
+    expect(getObstacleClearance(112, CORRIDOR_OBSTACLE_POLICY.lateralOffset, CORRIDOR_OBSTACLE_POLICY.maxObstacleRadius))
+      .toBeGreaterThanOrEqual(CORRIDOR_OBSTACLE_POLICY.clearanceMultiplier * CORRIDOR_OBSTACLE_POLICY.maxAircraftWingspan);
+  });
+
   it('telegraphs a corridor hazard before it becomes dangerous', () => {
     const scene = new THREE.Scene();
     const obstacles = new ObstacleSystem(THREE, scene);

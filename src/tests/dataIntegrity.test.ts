@@ -55,8 +55,11 @@ describe('Data Integrity (Materials, Assets, Audio)', () => {
       .toBe('Bảo vệ tàu hàng xanh. Bắn hạ oanh tạc cơ được đánh dấu hình thoi đỏ.');
     expect(translateText('SKY FREIGHT', 'vi')).toBe('SKY FREIGHT');
     expect(translateText('BLACK ACES', 'vi')).toBe('BLACK ACES');
+    expect(translateText('TIME TRIAL', 'vi')).toBe('TIME TRIAL');
+    expect(translateText('RAID', 'vi')).toBe('RAID');
+    expect(translateText('BOUNTY', 'vi')).toBe('BOUNTY');
     expect(translateText('RAIDER', 'vi')).toBe('RAIDER');
-    expect(translateText('ACE', 'vi')).toBe('ÁT CHỦ BÀI');
+    expect(translateText('ACE', 'vi')).toBe('ACE');
     expect(translateText('WAVE 2   /   4 INBOUND', 'en')).toBe('WAVE 2   /   4 INBOUND');
   });
 

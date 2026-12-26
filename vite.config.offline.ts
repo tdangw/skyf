@@ -1,6 +1,9 @@
 import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const projectRoot = fileURLToPath(new URL('.', import.meta.url));
 
 /**
  * Self-contained single-file offline bundle configuration.
@@ -11,7 +14,7 @@ export default defineConfig({
   plugins: [viteSingleFile()],
   resolve: {
     alias: {
-      '@': resolve(__dirname, 'src'),
+      '@': resolve(projectRoot, 'src'),
     },
   },
   build: {

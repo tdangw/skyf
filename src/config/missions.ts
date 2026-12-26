@@ -83,7 +83,7 @@ export const MISSION_CONTRACTS: readonly MissionContractDef[] = [
     legacyIndex: 3,
     name: 'BLACK ACES',
     kind: 'BOUNTY',
-    flightMode: 'corridor',
+    flightMode: 'arena',
     color: '#ff7853',
     brief: 'Shoot the linked escorts to drop each ace’s shield, then hunt the leader.',
     parSec: 66,

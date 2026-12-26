@@ -181,7 +181,7 @@
 | 2026-12-27 | `R1.2` | `[IN_PROGRESS]` | Đã thêm i18n `vi/en`, mặc định `vi`, lưu locale trong Save v2 và nút chuyển ngôn ngữ ở Hangar/Pause; thêm kiểm tra độ đầy đủ key dịch. `typecheck`, `build`, `build:offline` pass. Font local R1.2.2 đang BLOCKED vì DNS workspace không phân giải GitHub sau hai lần thử; đã để Tahoma fallback. Chưa chạy unit test. |
 | 2026-12-27 | `R1.2.2` | `[DONE]` | Tìm thấy font người dùng cung cấp trong `Be_Vietnam_Pro.zip`; thêm Regular, Bold và OFL vào `src/assets/fonts/`, đăng ký asset manifest/tracker và nối local `@font-face`. |
 | 2026-12-27 | `R1.2` | `[VERIFIED]` | Hoàn tất bản dịch UI tiếng Việt/Anh, lưu locale vào Save v2, nhúng Be Vietnam Pro Regular/Bold và kiểm tra map dịch. Gate pass: typecheck, 16/16 unit tests, web build và offline single-file build. |
-| 2026-12-27 | `R1.3-DESIGN-APPROVED` | `[DONE]` | Người dùng duyệt mode 4 (`BLACK ACES`) dùng góc bám phía sau 3D hiện tại, máy bay tự tiến trong hành lang và chỉ né X/Y. Địch xuất hiện theo wave phía trước ở cự ly giao chiến; không spawn/đánh từ sau. Mode arena và các phần khác giữ nguyên. |
+| 2026-12-27 | `R1.3-DESIGN-APPROVED` | `[DEFERRED]` | Corridor đã được triển khai và thử, nhưng sau trải nghiệm người dùng yêu cầu BLACK ACES quay lại arena bay tự do vì môi trường không theo kịp quãng đường corridor và encounter khó tiêu diệt trong tầm bắn. Quyết định mới được ghi ở R1.8.6. |
 
 ---
 
@@ -205,7 +205,7 @@
 - `[DONE]` **R1.3.2** Bộ điều khiển hành lang `X/Y` tiến theo trục `-Z`: lạng lách mượt, roll/boost né đạn, thanh tiến trình quãng đường `0% → 100%` tới Boss. *(Thêm giới hạn trục, vận tốc né và tiến độ; controller sẽ bật sau khi R1.3.3 chặn spawn/đòn đánh từ sau lưng.)*
 - `[DONE]` **R1.3.3** AI **`turnbackBehavior`** cho địch bay qua mặt: `despawn` | `u_turn_front` (vòng quay lại phía trước) | `flank_rear` (cảnh báo sau lưng + bắn rải rồi vọt lên lại), giới hạn số chiếc quay lại đồng thời để công bằng. *(BLACK ACES spawn wave trước mặt, cảnh báo wave, không có spawn/đòn đánh từ sau; địch phụ dư bị despawn. Phần `flank_rear` đã được thay bằng ràng buộc R1.3.7.)*
 - `[DONE]` **R1.3.4** Chuyển cảnh mượt từ đoạn hành lang `100%` vào **Boss Phase Arena** trước mặt; hạ Boss là qua màn. *(Ở 100%, tiến độ khóa tại 100%, tốc độ tiến dừng và encounter cuối BLACK ACES được dựng phía trước, giữ linked escort/shield; hạ leader kết thúc mission.)*
-- `[VERIFIED]` **R1.3.5** Chỉ mission 4 `BLACK ACES` dùng corridor; ba mission còn lại tiếp tục `arena` bay tự do như hiện tại. *(FlightMode map được kiểm tra trong config test: arena, arena, arena, corridor.)*
+- `[DEFERRED]` **R1.3.5** Chỉ mission 4 `BLACK ACES` dùng corridor; ba mission còn lại tiếp tục `arena` bay tự do như hiện tại. *(Quyết định corridor được hoãn tại R1.8.6; hiện cả bốn mission dùng arena.)*
 - `[DONE]` **R1.3.6** Corridor giữ góc bám phía sau 3D hiện tại; máy bay tự tiến, người chơi chỉ điều khiển né theo X/Y trong giới hạn hành lang. Không có spawn hoặc sát thương từ sau lưng. *(Giữ `follow()` camera phía sau, hướng tiến -Z và controller khóa X/Y; wave spawn trước mặt, AI không bắn khi vượt qua phía sau.)*
 - `[DONE]` **R1.3.7** Địch xuất hiện từng wave ở phía trước, giữ khoảng cách bắn giao tranh. Địch flank có thể vòng rộng nhưng phải quay lại phía trước; cảnh báo và giới hạn số địch áp sát đồng thời. Giữ encounter khiên escort/thủ lĩnh Black Aces hiện có ở wave cuối. *Làm rõ và thay thế phần “bắn rải phía sau” trong R1.3.3: địch không được spawn hoặc gây sát thương từ phía sau.* *(Giới hạn hai địch áp sát gần nhất; các địch còn lại giữ phía trước, wave cuối giữ linked escort/shield. Không có spawn hoặc gây sát thương từ sau.)*
 
@@ -258,6 +258,7 @@
 - `[DONE]` **R1.8.3** Thêm panel Credits/About song ngữ: ghi dự án gốc được chia sẻ bởi @vib3coded, phát triển tiếp bởi tdangw, có link bài X và không tuyên bố license. `typecheck` và 25/25 test pass.
 - `[DONE]` **R1.8.4** Thêm Settings song ngữ, lưu lựa chọn: Master/Music/SFX/Ambience, ngôn ngữ, độ nhạy, chất lượng render (Low/Balanced/High) và giảm hiệu ứng; nối volume sliders vào AudioEngine buses. Music bus sẵn sàng nhưng BGM còn chờ M5.3. `typecheck`, 25/25 test, web build và offline build pass.
 - `[DONE]` **R1.8.5** Sửa lỗi BLACK ACES/corridor: đổi `{x,y,z}` từ `corridorSpawnPosition` thành `THREE.Vector3` trước khi gọi `spawnPlane`/`enemy`, tránh `pos.clone is not a function`. `typecheck`, 25/25 test và web build pass.
+- `[DONE]` **R1.8.6** Khôi phục riêng `BLACK ACES` về `flightMode: 'arena'` như bản gốc để giữ bay lượn tự do, tránh rời khỏi vùng cảnh và encounter ngoài tầm bắn. Giữ lại corridor implementation/config cho phase tương lai; ba mission arena khác không đổi.
 
 ### M3 bổ sung — Pilot Roster & Character Selection (đã chốt hướng)
 - `[TODO]` **M3.8** Cho chọn phi công ở Hangar và lưu lựa chọn; mỗi phi công có passive modifier riêng theo các nhóm Speed, Damage, HP và MP. Khai báo dữ liệu trong config để cân bằng mà không gắn chỉ số vào model.
@@ -278,4 +279,5 @@
 | 2026-12-26 | `M0.4.3a` | `[DONE]` | Thêm AudioEngine mixer 4 bus và chuyển runtime sound effects sang SFX, engine/wind/prop sang Ambience; giữ default master mix gần mức cũ. `npm run typecheck` pass, `npm test -- --run` 25/25 pass. |
 | 2026-12-26 | `R1.8.4` | `[DONE]` | Thêm Settings panel song ngữ với 4 volume buses, lưu local preferences, ngôn ngữ, độ nhạy, render quality cap và reduced effects; web/offline build pass, typecheck pass, test 25/25 pass. BGM sẽ dùng Music bus khi M5.3 thêm nhạc. |
 | 2026-12-26 | `R1.8.5` | `[DONE]` | Sửa BLACK ACES corridor wave spawn: convert lane coordinate object sang Three.js Vector3 trước khi truyền vào `spawnPlane`, loại lỗi `pos.clone is not a function`. `npm run typecheck`, 25/25 test, `npm run build` pass. |
+| 2026-12-26 | `R1.8.6` | `[DONE]` | Sau phản hồi playtest, đổi riêng BLACK ACES về arena bay tự do; test mission map xác nhận cả bốn mission là arena. Corridor code và phase trước vẫn được giữ để tránh mất công việc đã commit. |
 

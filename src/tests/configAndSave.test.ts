@@ -79,7 +79,7 @@ describe('Original Game Config Parity', () => {
       ['RACK', 9],
     ]);
     expect(CONTROL_PROFILES).toHaveLength(3);
-    expect(MISSION_CONTRACTS.map((mission) => mission.flightMode)).toEqual(['arena', 'arena', 'arena', 'corridor']);
+    expect(MISSION_CONTRACTS.map((mission) => mission.flightMode)).toEqual(['arena', 'arena', 'arena', 'arena']);
   });
 });
 

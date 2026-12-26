@@ -12,7 +12,7 @@
  */
 import { setLocale, t } from '../i18n';
 import { LootSystem } from '../systems/LootSystem';
-import { CORRIDOR_FLIGHT, getCorridorProgress, moveCorridorAxes } from '../systems/CorridorFlight';
+import { CORRIDOR_FLIGHT, corridorSpawnPosition, getCorridorProgress, isCorridorEnemyAhead, moveCorridorAxes } from '../systems/CorridorFlight';
 
 export async function mountSkyRaidersRuntime({ THREE, cloudTextureUrl, locale: initialLocale, onLocaleChange, onLootCollected }) {
 await document.fonts.load('32px Russo');
@@ -2784,7 +2784,11 @@ function pilotStep(e,dt,p,dist){
     }
   }
   let goal=p.p.clone(),speed=ai.speed,turnCap=ai.turn,mode='intercept';
-  if(home){
+  if(corridorMovementActive&&e.p.z>p.p.z-140){
+    goal.set(clamp(e.p.x*.45+p.p.x*.55,-92,92),clamp(e.p.y*.4+p.p.y*.6,32,148),p.p.z-205);
+    speed=Math.max(ai.speed,p.speed*1.12);turnCap=Math.max(ai.turn,1.42);mode='turnback';
+    e.wind=e.charge=e.run=0;e.shot=null;
+  }else if(home&&!corridorMovementActive){
     goal.set(e.p.x*.25,91,e.p.z*.25);turnCap=1.71;mode='rejoin';
     if(e.charge||e.run)clearRun(e,.7);
   }else if(caught||e.stun>0){
@@ -2879,6 +2883,12 @@ function pilotStep(e,dt,p,dist){
   e.v.copy(forward(e.yaw,e.pitch)).multiplyScalar(e.speed);
   if(caught&&dist>52)e.v.addScaledVector(to,Math.min(138,dist*.69));
   e.p.addScaledVector(e.v,dt);e.p.y=clamp(e.p.y,-61,222);e.mode=mode;
+  if(corridorMovementActive&&!isCorridorEnemyAhead(p.p.z,e.p.z,36)){
+    const returning=targets.filter(other=>other!==e&&other.health&&other.p.z>p.p.z-140).length;
+    if(returning>=2&&!e.obj)e.turnbackBehavior='despawn';
+    if(e.turnbackBehavior==='despawn'){e.health=0;arena.remove(e.body);return false}
+    e.p.z=p.p.z-40;e.v.z=-Math.max(p.speed*1.12,ai.speed);e.wind=0;e.shot=null;e.mode='turnback';return false;
+  }
   if(hitScenery(e,false))return false;
   if(dist<e.r+6.72)collidePilots(p,e);
   if(!e.health)return false;
@@ -3169,6 +3179,7 @@ function start(){
   corridorState={startZ:player.p.z,progress:0};
   if(op===1){player.p.y=109}
   if(op===2){player.p.y=126;player.p.z=468}
+  corridorMovementActive=mode==='corridor';
   resetStick(player);orient(player);arena.add(plane.root);plane.root.scale.setScalar(1);plane.root.visible=true;plane.head.rotation.y=0;plane.head.rotation.z=0;
   poster.visible=false;arena.visible=true;nextStage(0);
   state='launch';countdown=2.637;sound.level();sound.play('count');
@@ -5763,6 +5774,14 @@ function launchPoint(p,dir,distance,height){
   return V(p.x*.34,196,p.z*.34);
 }
 function spawnWing(roles,objective=false,offset=0){
+  if(corridorMovementActive){
+    return roles.map((role,i)=>{
+      const at=corridorSpawnPosition(player.p.x,player.p.y,player.p.z,i,sortie.side);
+      const e=spawnPlane(i+3,at,objective,role);
+      e.turnbackBehavior='u_turn_front';e.yaw=Math.PI;e.pitch=0;e.v.copy(forward(e.yaw,e.pitch)).multiplyScalar(e.speed);
+      return e;
+    });
+  }
   const a=player.p.clone().setY(0),dir=a.length()>365?bearing(a.negate()):player.yaw;
   return roles.map((role,i)=>{
     const angle=dir+sortie.side*(offset+[.23,-.63,1.05,-1.29,.62,-.18][i]);
@@ -5797,6 +5816,7 @@ function missionLeg(i){
     if(i)sortie.cargo.hp=Math.min(sortie.cargo.max,sortie.cargo.hp+16);
     convoyWave();return;
   }
+  if(corridorMovementActive){info('WAVE '+(i+1)+'  /  ENEMIES AHEAD',1.55);sound.play('alarm',.48)}
   const role=[0,1,3][i];
   const team=spawnWing([role,i===1?0:1,...(i===1||level===2?[i===1?3:0]:[])]);
   const leader=team[0];

@@ -12,7 +12,7 @@ import { FLIGHT_KITS } from '../config/kits';
 import { LEGACY_SAVE_KEYS } from '../core/constants';
 import { countStars, createDefaultSaveV2, loadSaveData, persistSaveData, SAVE_V2_KEY, totalStars } from '../core/SaveManager';
 import { GameStateManager } from '../core/GameState';
-import { getCorridorProgress, moveCorridorAxes } from '../systems/CorridorFlight';
+import { corridorSpawnPosition, getCorridorProgress, isCorridorEnemyAhead, moveCorridorAxes } from '../systems/CorridorFlight';
 
 function makeMemoryStorage(initial: Record<string, string> = {}): Storage {
   const map = new Map(Object.entries(initial));
@@ -96,6 +96,13 @@ describe('Flight mode state', () => {
     expect(moveCorridorAxes(-111, 25, -1, -1, 1)).toEqual({ x: -112, y: 24 });
     expect(getCorridorProgress(422, -478)).toBeCloseTo(.25);
     expect(getCorridorProgress(422, -4000)).toBe(1);
+  });
+
+  it('places corridor waves ahead of the player inside the flight lanes', () => {
+    const spawn = corridorSpawnPosition(0, 48, 422, 0, 1);
+    expect(spawn.z).toBeLessThan(422);
+    expect(isCorridorEnemyAhead(422, spawn.z)).toBe(true);
+    expect(isCorridorEnemyAhead(422, 390)).toBe(false);
   });
 });
 

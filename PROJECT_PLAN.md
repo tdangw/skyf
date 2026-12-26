@@ -202,7 +202,7 @@
 ### R1.3 — Chế độ màn chơi tiến về phía trước (`flightMode: 'corridor'`)
 - `[DONE]` **R1.3.1** Mở rộng `flightMode: 'arena' | 'corridor'` trong `config/missions.ts` & `core/GameState.ts` (giữ `arena` cho màn tự do, thêm `corridor` kiểu bắn máy bay tiến thẳng về phía trước). *(Ba mission giữ arena; BLACK ACES được đánh dấu corridor. Runtime chọn mode theo mission; chuyển động corridor sẽ bật ở R1.3.2.)*
 - `[DONE]` **R1.3.2** Bộ điều khiển hành lang `X/Y` tiến theo trục `-Z`: lạng lách mượt, roll/boost né đạn, thanh tiến trình quãng đường `0% → 100%` tới Boss. *(Thêm giới hạn trục, vận tốc né và tiến độ; controller sẽ bật sau khi R1.3.3 chặn spawn/đòn đánh từ sau lưng.)*
-- `[TODO]` **R1.3.3** AI **`turnbackBehavior`** cho địch bay qua mặt: `despawn` | `u_turn_front` (vòng quay lại phía trước) | `flank_rear` (cảnh báo sau lưng + bắn rải rồi vọt lên lại), giới hạn số chiếc quay lại đồng thời để công bằng.
+- `[DONE]` **R1.3.3** AI **`turnbackBehavior`** cho địch bay qua mặt: `despawn` | `u_turn_front` (vòng quay lại phía trước) | `flank_rear` (cảnh báo sau lưng + bắn rải rồi vọt lên lại), giới hạn số chiếc quay lại đồng thời để công bằng. *(BLACK ACES spawn wave trước mặt, cảnh báo wave, không có spawn/đòn đánh từ sau; địch phụ dư bị despawn. Phần `flank_rear` đã được thay bằng ràng buộc R1.3.7.)*
 - `[TODO]` **R1.3.4** Chuyển cảnh mượt từ đoạn hành lang `100%` vào **Boss Phase Arena** trước mặt; hạ Boss là qua màn.
 - `[TODO]` **R1.3.5** Chỉ mission 4 `BLACK ACES` dùng corridor; ba mission còn lại tiếp tục `arena` bay tự do như hiện tại.
 - `[TODO]` **R1.3.6** Corridor giữ góc bám phía sau 3D hiện tại; máy bay tự tiến, người chơi chỉ điều khiển né theo X/Y trong giới hạn hành lang. Không có spawn hoặc sát thương từ sau lưng.
@@ -242,4 +242,5 @@
 | 2026-12-26 | `R1.5.4` | `[DONE]` | Thêm HUD icon và thanh thời gian còn lại cho ba buff; Overcharge hiển thị `GUN Lv 1–3`. Gate pass: `typecheck`, 16/16 test, web build, offline build. |
 | 2026-12-26 | `R1.3.1` | `[DONE]` | Khai báo `FlightMode` arena/corridor trong mission config, core state và runtime; chỉ BLACK ACES chọn corridor. Test mode map và GameStateManager. Gate pass: `typecheck`, 17/17 test, web build, offline build. |
 | 2026-12-26 | `R1.3.2` | `[DONE]` | Thêm `systems/CorridorFlight.ts` với chuyển động X/Y giới hạn và tiến độ 0–100%; nối controller/HUD vào runtime, chờ R1.3.3 bật cùng encounter phía trước. Test bounds/progress. Gate pass: `typecheck`, 18/18 test, web build, offline build. |
+| 2026-12-26 | `R1.3.3` | `[DONE]` | BLACK ACES spawn wave phía trước, cảnh báo wave và giữ địch trong vùng phía trước; `u_turn_front` quay lại phía trước, địch phụ vượt quota bị despawn, không phát đạn khi nằm sau. Gate pass: `typecheck`, 19/19 test, web build, offline build. |
 

@@ -257,6 +257,7 @@
 - `[DONE]` **R1.8.2** Loot bật/nảy bằng impulse và gravity có damping, sau 1,05 giây mới vào pickup radius thì hút theo cubic Bezier; tái sử dụng vector điều khiển theo pickup, chuyển động dựa trên `dt`. `typecheck` và 25/25 test pass.
 - `[DONE]` **R1.8.3** Thêm panel Credits/About song ngữ: ghi dự án gốc được chia sẻ bởi @vib3coded, phát triển tiếp bởi tdangw, có link bài X và không tuyên bố license. `typecheck` và 25/25 test pass.
 - `[DONE]` **R1.8.4** Thêm Settings song ngữ, lưu lựa chọn: Master/Music/SFX/Ambience, ngôn ngữ, độ nhạy, chất lượng render (Low/Balanced/High) và giảm hiệu ứng; nối volume sliders vào AudioEngine buses. Music bus sẵn sàng nhưng BGM còn chờ M5.3. `typecheck`, 25/25 test, web build và offline build pass.
+- `[DONE]` **R1.8.5** Sửa lỗi BLACK ACES/corridor: đổi `{x,y,z}` từ `corridorSpawnPosition` thành `THREE.Vector3` trước khi gọi `spawnPlane`/`enemy`, tránh `pos.clone is not a function`. `typecheck`, 25/25 test và web build pass.
 
 ### M3 bổ sung — Pilot Roster & Character Selection (đã chốt hướng)
 - `[TODO]` **M3.8** Cho chọn phi công ở Hangar và lưu lựa chọn; mỗi phi công có passive modifier riêng theo các nhóm Speed, Damage, HP và MP. Khai báo dữ liệu trong config để cân bằng mà không gắn chỉ số vào model.
@@ -276,4 +277,5 @@
 | 2026-12-26 | `R1.8.3` | `[DONE]` | Thêm panel Credits/About song ngữ ở Hangar, liên kết @vib3coded và bài nguồn X, ghi further development by tdangw. `npm run typecheck` pass, `npm test -- --run` 25/25 pass. |
 | 2026-12-26 | `M0.4.3a` | `[DONE]` | Thêm AudioEngine mixer 4 bus và chuyển runtime sound effects sang SFX, engine/wind/prop sang Ambience; giữ default master mix gần mức cũ. `npm run typecheck` pass, `npm test -- --run` 25/25 pass. |
 | 2026-12-26 | `R1.8.4` | `[DONE]` | Thêm Settings panel song ngữ với 4 volume buses, lưu local preferences, ngôn ngữ, độ nhạy, render quality cap và reduced effects; web/offline build pass, typecheck pass, test 25/25 pass. BGM sẽ dùng Music bus khi M5.3 thêm nhạc. |
+| 2026-12-26 | `R1.8.5` | `[DONE]` | Sửa BLACK ACES corridor wave spawn: convert lane coordinate object sang Three.js Vector3 trước khi truyền vào `spawnPlane`, loại lỗi `pos.clone is not a function`. `npm run typecheck`, 25/25 test, `npm run build` pass. |
 

@@ -5844,7 +5844,8 @@ function launchPoint(p,dir,distance,height){
 function spawnWing(roles,objective=false,offset=0){
   if(corridorMovementActive){
     return roles.map((role,i)=>{
-      const at=corridorSpawnPosition(player.p.x,player.p.y,player.p.z,i,sortie.side);
+      const lane=corridorSpawnPosition(player.p.x,player.p.y,player.p.z,i,sortie.side);
+      const at=V(lane.x,lane.y,lane.z);
       const e=spawnPlane(i+3,at,objective,role);
       e.turnbackBehavior='u_turn_front';e.yaw=Math.PI;e.pitch=0;e.v.copy(forward(e.yaw,e.pitch)).multiplyScalar(e.speed);
       return e;

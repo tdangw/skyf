@@ -224,7 +224,7 @@
 - `[DONE]` **R1.5.4** HUD hiển thị icon + thanh thời gian buff đang hoạt động & badge `Lv` súng tạm. *(HUD vẽ icon riêng cho Overcharge/Aegis/Wingman, đồng hồ đếm ngược và thanh thời lượng; Overcharge hiển thị badge `GUN Lv 1–3`.)*
 
 ### R1.6 — Thụ hưởng vào tiến trình M1 & M3 (lộ trình ưu tiên đề xuất)
-- `[TODO]` **R1.6.1** *(Ưu tiên chơi thử sớm)* Sau khi chốt `R1.1–R1.2`, làm **`R1.5` (Loot + Auto-Magnet + Buff + Drone)** + **`R1.3/R1.4` (1 màn `corridor` mẫu có thiên thạch & Boss cuối)** để thấy sự khác biệt rõ rệt ngay trong game.
+- `[DONE]` **R1.6.1** *(Ưu tiên chơi thử sớm)* Sau khi chốt `R1.1–R1.2`, làm **`R1.5` (Loot + Auto-Magnet + Buff + Drone)** + **`R1.3/R1.4` (1 màn `corridor` mẫu có thiên thạch & Boss cuối)** để thấy sự khác biệt rõ rệt ngay trong game. *(BLACK ACES có corridor, wave địch, obstacle/meteorite, loot/buff và encounter Boss cuối.)*
 - `[TODO]` **R1.6.2** Nối tiếp **`M3` (Shop + Độ bền `0%` + Nâng cấp/Ghép đồ Forge Pity `+1%` + Character Panel)** dùng chính nguồn tiền/nguyên liệu/mảnh tinh thể vừa rơi ra!
 
 ### R1.7 — FPS Overlay & Ignore Rules
@@ -249,4 +249,5 @@
 | 2026-12-26 | `R1.3.7` | `[DONE]` | Giới hạn hai địch áp sát cùng lúc, giữ các địch khác phía trước; cảnh báo wave và linked escort/shield ở wave cuối được giữ. Gate pass: `typecheck`, 20/20 test, web build, offline build. |
 | 2026-12-26 | `R1.4.1` | `[DONE]` | Thêm `ObstacleSystem.ts` với indestructible pillar, destructible rock/fuel drum (chain reaction + scrap loot), và hazard có telegraph; chỉ hoạt động trong corridor. Gate pass: `typecheck`, 23/23 test, web build, offline build. |
 | 2026-12-26 | `R1.4.2` | `[DONE]` | Khóa spawn distance 480 m (range 380–520 m) và kiểm tra lane clearance 147 m >= 3× wingspan tối đa 13,34 m; thêm invariant và test. Gate pass: `typecheck`, 24/24 test, web build, offline build. |
+| 2026-12-26 | `R1.6.1` | `[DONE]` | Hoàn thành corridor sample BLACK ACES với R1.3/R1.4 và đủ loot, magnet, buff, wingman từ R1.5. Gate pass: `typecheck`, 24/24 test, web build, offline build. |
 

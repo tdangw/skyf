@@ -204,7 +204,7 @@
 - `[DONE]` **R1.3.2** Bộ điều khiển hành lang `X/Y` tiến theo trục `-Z`: lạng lách mượt, roll/boost né đạn, thanh tiến trình quãng đường `0% → 100%` tới Boss. *(Thêm giới hạn trục, vận tốc né và tiến độ; controller sẽ bật sau khi R1.3.3 chặn spawn/đòn đánh từ sau lưng.)*
 - `[DONE]` **R1.3.3** AI **`turnbackBehavior`** cho địch bay qua mặt: `despawn` | `u_turn_front` (vòng quay lại phía trước) | `flank_rear` (cảnh báo sau lưng + bắn rải rồi vọt lên lại), giới hạn số chiếc quay lại đồng thời để công bằng. *(BLACK ACES spawn wave trước mặt, cảnh báo wave, không có spawn/đòn đánh từ sau; địch phụ dư bị despawn. Phần `flank_rear` đã được thay bằng ràng buộc R1.3.7.)*
 - `[DONE]` **R1.3.4** Chuyển cảnh mượt từ đoạn hành lang `100%` vào **Boss Phase Arena** trước mặt; hạ Boss là qua màn. *(Ở 100%, tiến độ khóa tại 100%, tốc độ tiến dừng và encounter cuối BLACK ACES được dựng phía trước, giữ linked escort/shield; hạ leader kết thúc mission.)*
-- `[TODO]` **R1.3.5** Chỉ mission 4 `BLACK ACES` dùng corridor; ba mission còn lại tiếp tục `arena` bay tự do như hiện tại.
+- `[VERIFIED]` **R1.3.5** Chỉ mission 4 `BLACK ACES` dùng corridor; ba mission còn lại tiếp tục `arena` bay tự do như hiện tại. *(FlightMode map được kiểm tra trong config test: arena, arena, arena, corridor.)*
 - `[TODO]` **R1.3.6** Corridor giữ góc bám phía sau 3D hiện tại; máy bay tự tiến, người chơi chỉ điều khiển né theo X/Y trong giới hạn hành lang. Không có spawn hoặc sát thương từ sau lưng.
 - `[TODO]` **R1.3.7** Địch xuất hiện từng wave ở phía trước, giữ khoảng cách bắn giao tranh. Địch flank có thể vòng rộng nhưng phải quay lại phía trước; cảnh báo và giới hạn số địch áp sát đồng thời. Giữ encounter khiên escort/thủ lĩnh Black Aces hiện có ở wave cuối. *Làm rõ và thay thế phần “bắn rải phía sau” trong R1.3.3: địch không được spawn hoặc gây sát thương từ phía sau.*
 
@@ -244,4 +244,5 @@
 | 2026-12-26 | `R1.3.2` | `[DONE]` | Thêm `systems/CorridorFlight.ts` với chuyển động X/Y giới hạn và tiến độ 0–100%; nối controller/HUD vào runtime, chờ R1.3.3 bật cùng encounter phía trước. Test bounds/progress. Gate pass: `typecheck`, 18/18 test, web build, offline build. |
 | 2026-12-26 | `R1.3.3` | `[DONE]` | BLACK ACES spawn wave phía trước, cảnh báo wave và giữ địch trong vùng phía trước; `u_turn_front` quay lại phía trước, địch phụ vượt quota bị despawn, không phát đạn khi nằm sau. Gate pass: `typecheck`, 19/19 test, web build, offline build. |
 | 2026-12-26 | `R1.3.4` | `[DONE]` | Khi tiến độ corridor đạt 100%, dừng tiến, dựng wave cuối BLACK ACES phía trước với escort/shield; hạ leader kết thúc mission. Gate pass: `typecheck`, 19/19 test, web build, offline build. |
+| 2026-12-26 | `R1.3.5` | `[VERIFIED]` | Kiểm tra cấu hình mode cho đủ bốn mission: METAL STORM/GATE CRASH/SKY FREIGHT giữ arena, BLACK ACES dùng corridor. Gate pass: 19/19 test, web/offline build. |
 

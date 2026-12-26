@@ -3147,7 +3147,7 @@ function tickWeapons(dt,p){
 
 
 const keys=new Set(),held=(...k)=>k.some(code=>keys.has(code)),stick={x:0,y:0};
-let state='title',previous,player=null,targets=[],mines=[],kills=0,score=0,stage=0,stageAge=0,clock=0,cleanup=0,countdown=0,mode='',corridorMovementActive=false,corridorState={startZ:0,progress:0,bossArena:false},best=0;
+let state='title',previous,player=null,targets=[],mines=[],kills=0,score=0,stage=0,stageAge=0,clock=0,cleanup=0,countdown=0,mode='',corridorMovementActive=false,corridorState={startZ:0,progress:0,bossArena:false},best=0,mobilePursuitToggle=false;
 let aiming=null,marker=null,cinema=0,quake=0,redTime=0,impactTime=0,callout='',callTime=0,offCourse=false,chain=0,chainLife=0,uid=0,damageSide=0;
 const SAVE='sky-raiders-storm-v1';
 try{best=Math.max(0,Number(localStorage.getItem(SAVE))||0)}catch{}
@@ -5488,7 +5488,7 @@ const contracts=[
    steps:[['GATE CRASH','Fly through the gold gates',4],['BANK & BURN','Follow the gates over the islands',4],['FINAL SPRINT','Boost through the last four gates',4]]},
   {name:'SKY FREIGHT',kind:'ESCORT',flightMode:'arena',color:'#80d7ff',brief:'Protect the blue freighter. Shoot the bombers marked with a red diamond.',par:0,
    steps:[['LIFT OFF','Defend the freighter from bombers',1],['CROSSFIRE','Stop the pincer attack',1],['HOME STRETCH','Protect the cargo until docking',1]]},
-  {name:'BLACK ACES',kind:'BOUNTY',flightMode:'corridor',color:'#ff7853',brief:'Shoot the linked escorts to drop each ace’s shield, then hunt the leader.',par:66,
+  {name:'BLACK ACES',kind:'BOUNTY',flightMode:'arena',color:'#ff7853',brief:'Shoot the linked escorts to drop each ace’s shield, then hunt the leader.',par:66,
    steps:[['RED FANG','Break the shield by shooting the escort',1],['IRON MAW','Destroy both shield escorts',1],['VOLT VIPER','Watch for reserve escorts',1]]}
 ];
 const levels=[
@@ -5986,7 +5986,7 @@ function clearLeg(dt){
   }
 }
 
-// One pursuit budget for the mouse button, F and touch. Holding a key never renews a lock.
+// Mouse and mobile buttons toggle pursuit; keyboard F remains hold-to-pursue. Lock time and cooldown are shared by difficulty.
 function resetPursuit(){
   Object.assign(player,{focus:false,lock:null,assistLeft:0,rest:0,needsRelease:held('KeyF'),extendUntil:0});
   if(flightMouse.pursuit)mousePursuit(false);
@@ -5995,12 +5995,12 @@ function releaseLock(p){
   const used=rules.lock-p.assistLeft;
   p.rest=rules.rest?Math.max(.72,rules.rest*clamp(used/rules.lock)):0;
   p.lock=null;p.focus=false;p.needsRelease=held('KeyF');
-  if(flightMouse.pursuit){mousePursuit(false);centerFlightMouse()}
+  if(flightMouse.pursuit)centerFlightMouse();
 }
 function trackAssist(p,dt,manual){
   p.rest=Math.max(0,p.rest-dt);
   if(!held('KeyF'))p.needsRelease=false;
-  const requested=(held('KeyF')&&!p.needsRelease||flightMouse.pursuit)&&!manual&&!offCourse;
+  const requested=(mobilePursuitToggle||held('KeyF')&&!p.needsRelease||flightMouse.pursuit)&&(!manual||mobilePursuitToggle)&&!offCourse;
   if(!rules.lock)return !!(requested&&marker);
   if(p.lock){
     p.assistLeft=Math.max(0,p.assistLeft-dt);
@@ -6018,10 +6018,13 @@ function assistStatus(){
   const p=player;
   const label=p.rest?Math.ceil(p.rest*10)/10+'s':p.focus&&p.lock?'RELEASE  '+p.assistLeft.toFixed(1)+'s':'PURSUE';
   const b=$('mouseFollow');
-  b.disabled=!!p.rest;
+  b.disabled=false;
   if(b.lastElementChild.textContent!==label)b.lastElementChild.textContent=label;
-  const touch=p.rest?label:p.focus?'LOCK':'PURSUE';
-  if($('follow').textContent!==touch)$('follow').textContent=touch;
+  const touch=p.rest?label:p.focus?'LOCK':mobilePursuitToggle?'SEARCH':'PURSUE';
+  const mobileButton=$('follow');
+  if(mobileButton.textContent!==touch)mobileButton.textContent=touch;
+  mobileButton.setAttribute('aria-pressed',String(mobilePursuitToggle));
+  mobileButton.classList.toggle('active',mobilePursuitToggle);
 }
 function planSquadron(){
   if(clock<sortie.planAt)return;
@@ -6105,6 +6108,8 @@ function clearInput(){
   $('stick').firstElementChild.style.transform='none';
   mobilePointerKeys.clear();mobileKeyPointers.clear();mobileButtonPointers.clear();
   mobileButtons.forEach(b=>b.classList.remove('active'));
+  mobilePursuitToggle=false;
+  $('follow').setAttribute('aria-pressed','false');$('follow').classList.remove('active');
   if(player)player.tap=player.missile=0;
 }
 function duration(t){return Math.floor(t/60)+':'+('0'+Math.floor(t%60)).slice(-2)}
@@ -6250,6 +6255,12 @@ function input(){
     if(e.pointerType!=='touch')return;
     resetMouse();if(!coarse){coarse=true;overlayState()}
   },{capture:true});
+  $('follow').onclick=()=>{
+    mobilePursuitToggle=!mobilePursuitToggle;
+    $('follow').setAttribute('aria-pressed',String(mobilePursuitToggle));
+    $('follow').classList.toggle('active',mobilePursuitToggle);
+    $('follow').textContent=mobilePursuitToggle?'SEARCH':'PURSUE';
+  };
   for(const el of mobileButtons){
     el.onpointerdown=e=>{
       e.preventDefault();

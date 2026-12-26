@@ -3091,7 +3091,7 @@ function tickWeapons(dt,p){
 
 
 const keys=new Set(),held=(...k)=>k.some(code=>keys.has(code)),stick={x:0,y:0};
-let state='title',previous,player=null,targets=[],mines=[],kills=0,score=0,stage=0,stageAge=0,clock=0,cleanup=0,countdown=0,mode='',best=0;
+let state='title',previous,player=null,targets=[],mines=[],kills=0,score=0,stage=0,stageAge=0,clock=0,cleanup=0,countdown=0,mode='',corridorMovementActive=false,best=0;
 let aiming=null,marker=null,cinema=0,quake=0,redTime=0,impactTime=0,callout='',callTime=0,offCourse=false,chain=0,chainLife=0,uid=0,damageSide=0;
 const SAVE='sky-raiders-storm-v1';
 try{best=Math.max(0,Number(localStorage.getItem(SAVE))||0)}catch{}
@@ -3155,6 +3155,8 @@ function detachBattle(){
   restoreFlagship();
 }
 function start(){
+  mode=contracts[op].flightMode;
+  corridorMovementActive=false;
   sound.unlock();sound.clear();clearInput();battlefield();detachBattle();
   clock=score=stage=stageAge=cleanup=kills=redTime=quake=callTime=chain=chainLife=cinema=uid=impactTime=0;
   offCourse=false;
@@ -3517,7 +3519,7 @@ function battleStep(dt){
   clock+=dt;stageAge+=dt;
   chainLife=Math.max(0,chainLife-dt);
   quake=Math.max(0,quake-dt);redTime=Math.max(0,redTime-dt);callTime=Math.max(0,callTime-dt);impactTime=Math.max(0,impactTime-dt);
-  lootSystem.tick(dt,player.p,mode==='corridor',collectLoot);
+  lootSystem.tick(dt,player.p,corridorMovementActive,collectLoot);
   ageEffects(dt);
   if(cinema>0){finaleTick(dt);return}
   if(cleanup&&op){clearLeg(dt);return}
@@ -5371,13 +5373,13 @@ function paintTowers(b){
 
 // The flight log is local to this copy. Each contract and difficulty has its own records.
 const contracts=[
-  {name:'METAL STORM',kind:'RAID',color:'#ffb328',brief:'Break the patrol, silence the flak and tear Dreadjaw apart.',par:95,
+  {name:'METAL STORM',kind:'RAID',flightMode:'arena',color:'#ffb328',brief:'Break the patrol, silence the flak and tear Dreadjaw apart.',par:95,
    steps:[['BREAK THE PATROL','Clear all three patrol waves',0],['SILENCE THE FLAK','Knock out three gun batteries',3],['DREADJAW ENGINES','Destroy four airship engines',4],['DREADJAW CORE','Destroy the exposed reactor',1]]},
-  {name:'GATE CRASH',kind:'TIME TRIAL',color:'#4de6cc',brief:'Fly through 12 gold gates. Each gate adds time. Boost on the straights.',par:45,
+  {name:'GATE CRASH',kind:'TIME TRIAL',flightMode:'arena',color:'#4de6cc',brief:'Fly through 12 gold gates. Each gate adds time. Boost on the straights.',par:45,
    steps:[['GATE CRASH','Fly through the gold gates',4],['BANK & BURN','Follow the gates over the islands',4],['FINAL SPRINT','Boost through the last four gates',4]]},
-  {name:'SKY FREIGHT',kind:'ESCORT',color:'#80d7ff',brief:'Protect the blue freighter. Shoot the bombers marked with a red diamond.',par:0,
+  {name:'SKY FREIGHT',kind:'ESCORT',flightMode:'arena',color:'#80d7ff',brief:'Protect the blue freighter. Shoot the bombers marked with a red diamond.',par:0,
    steps:[['LIFT OFF','Defend the freighter from bombers',1],['CROSSFIRE','Stop the pincer attack',1],['HOME STRETCH','Protect the cargo until docking',1]]},
-  {name:'BLACK ACES',kind:'BOUNTY',color:'#ff7853',brief:'Shoot the linked escorts to drop each ace’s shield, then hunt the leader.',par:66,
+  {name:'BLACK ACES',kind:'BOUNTY',flightMode:'corridor',color:'#ff7853',brief:'Shoot the linked escorts to drop each ace’s shield, then hunt the leader.',par:66,
    steps:[['RED FANG','Break the shield by shooting the escort',1],['IRON MAW','Destroy both shield escorts',1],['VOLT VIPER','Watch for reserve escorts',1]]}
 ];
 const levels=[

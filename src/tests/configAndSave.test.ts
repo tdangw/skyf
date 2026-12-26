@@ -11,6 +11,7 @@ import { DIFFICULTY_LEVELS, CONTROL_PROFILES } from '../config/difficulties';
 import { FLIGHT_KITS } from '../config/kits';
 import { LEGACY_SAVE_KEYS } from '../core/constants';
 import { countStars, createDefaultSaveV2, loadSaveData, persistSaveData, SAVE_V2_KEY, totalStars } from '../core/SaveManager';
+import { GameStateManager } from '../core/GameState';
 
 function makeMemoryStorage(initial: Record<string, string> = {}): Storage {
   const map = new Map(Object.entries(initial));
@@ -77,6 +78,16 @@ describe('Original Game Config Parity', () => {
       ['RACK', 9],
     ]);
     expect(CONTROL_PROFILES).toHaveLength(3);
+    expect(MISSION_CONTRACTS.map((mission) => mission.flightMode)).toEqual(['arena', 'arena', 'arena', 'corridor']);
+  });
+});
+
+describe('Flight mode state', () => {
+  it('defaults to arena and can select corridor', () => {
+    const state = new GameStateManager();
+    expect(state.flightMode).toBe('arena');
+    state.setFlightMode('corridor');
+    expect(state.flightMode).toBe('corridor');
   });
 });
 

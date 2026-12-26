@@ -1,4 +1,6 @@
 @font-face{font-family:Russo;src:url('../../assets/fonts/RussoOne-Regular.ttf') format('truetype') format('truetype');font-display:swap}
+@font-face{font-family:'Be Vietnam Pro';src:url('../../assets/fonts/BeVietnamPro-Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:'Be Vietnam Pro';src:url('../../assets/fonts/BeVietnamPro-Bold.ttf') format('truetype');font-style:normal;font-weight:700;font-display:swap}
 :root{--dark:#201a25;--paper:#fff1d1;--gold:#ffbf20;--red:#ef3618;--u:min(1vw,1.76vh)}
 :root{--plasma:#58f2d1;--ember:#ff6a2d}
 *{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent}

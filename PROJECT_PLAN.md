@@ -178,6 +178,8 @@
 | 2026-12-27 | `R1.1` | `[DONE]` | Đã chốt SKYFIRE; giữ dieselpunk ấm và bổ sung cyberpunk/neon cyan. Cập nhật logo canvas, title/metadata, package description và điểm nhấn HUD. Không thêm asset file ở phase này nên ASSET_TRACKER không đổi. |
 | 2026-12-27 | `R1.1-REVISION` | `[DONE]` | Theo góp ý, thay wordmark cũ bằng biểu trưng vector SKYFIRE riêng (thép tối, lõi lửa, cánh cyan plasma), thêm favicon SVG, thiết kế lại launcher/nút và đồng bộ ASSET_TRACKER + assetManifest. Build web/offline pass; favicon được nhúng data URI để bản offline vẫn một file. |
 | 2026-12-27 | `R1.2` | `[IN_PROGRESS]` | Đã thêm i18n `vi/en`, mặc định `vi`, lưu locale trong Save v2 và nút chuyển ngôn ngữ ở Hangar/Pause; thêm kiểm tra độ đầy đủ key dịch. `typecheck`, `build`, `build:offline` pass. Font local R1.2.2 đang BLOCKED vì DNS workspace không phân giải GitHub sau hai lần thử; đã để Tahoma fallback. Chưa chạy unit test. |
+| 2026-12-27 | `R1.2.2` | `[DONE]` | Tìm thấy font người dùng cung cấp trong `Be_Vietnam_Pro.zip`; thêm Regular, Bold và OFL vào `src/assets/fonts/`, đăng ký asset manifest/tracker và nối local `@font-face`. |
+| 2026-12-27 | `R1.2` | `[VERIFIED]` | Hoàn tất bản dịch UI tiếng Việt/Anh, lưu locale vào Save v2, nhúng Be Vietnam Pro Regular/Bold và kiểm tra map dịch. Gate pass: typecheck, 16/16 unit tests, web build và offline single-file build. |
 
 ---
 
@@ -191,7 +193,7 @@
 
 ### R1.2 — Đa ngôn ngữ Tiếng Việt / Tiếng Anh (`src/i18n/`)
 - `[VERIFIED]` **R1.2.1** Kiểm tra glyph tiếng Việt trong `src/assets/fonts/RussoOne-Regular.ttf` → **thiếu 13 ký tự** (`ơ, ư, Ơ, Ư, ả, ạ, ế, ệ, ộ, ở, ử, ữ, ỹ`).
-- `[BLOCKED]` **R1.2.2** Thêm font tiếng Việt đậm cục bộ (ví dụ `Chakra Petch` / `Barlow Condensed` / `Be Vietnam Pro` OFL `.ttf`/`.woff2` vào `src/assets/fonts/` để chạy offline không lỗi dấu). *(Tải thử Be Vietnam Pro hai lần; workspace không phân giải được `raw.githubusercontent.com`. CSS dùng fallback Tahoma tạm thời.)*
+- `[DONE]` **R1.2.2** Thêm font tiếng Việt đậm cục bộ (ví dụ `Chakra Petch` / `Barlow Condensed` / `Be Vietnam Pro` OFL `.ttf`/`.woff2` vào `src/assets/fonts/` để chạy offline không lỗi dấu). *(Đã thêm Be Vietnam Pro Regular/Bold + OFL từ file bạn cung cấp; tải trực tuyến không còn cần thiết.)*
 - `[DONE]` **R1.2.3** Xây `src/i18n/types.ts`, `src/i18n/vi.ts`, `src/i18n/en.ts`, `src/i18n/index.ts` (`t(key, params)` + lưu `locale: 'vi' | 'en'` vào `SaveDataV2`).
 - `[DONE]` **R1.2.4** Thêm nút chuyển ngôn ngữ **`VI | EN`** trên thanh công cụ Hangar & màn hình Pause.
 - `[DONE]` **R1.2.5** Bổ sung test `i18n` vào `dataIntegrity.test.ts` (đảm bảo 100% key `en` và `vi` khớp nhau, không thiếu bản dịch).

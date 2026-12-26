@@ -43,6 +43,15 @@ export interface AssetEntry {
 
 export const ASSET_MANIFEST: readonly AssetEntry[] = [
   {
+    id: 'font_be_vietnam_pro',
+    category: 'font',
+    milestone: 'R1',
+    status: 'ready-extracted',
+    priority: 'BLOCKING',
+    targetPath: 'src/assets/fonts/BeVietnamPro-Regular.ttf',
+    fallback: 'SIL Open Font License in src/assets/fonts/BeVietnamPro-OFL.txt; Bold weight alongside',
+  },
+  {
     id: 'brand_skyfire_logo',
     category: 'icon-2d',
     milestone: 'R1',

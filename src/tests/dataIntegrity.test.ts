@@ -12,6 +12,7 @@ import { clamp, effectiveEnhanceChance, seededRng } from '../core/math';
 import { TypedEventBus } from '../core/EventBus';
 import { en } from '../i18n/en';
 import { vi } from '../i18n/vi';
+import { translateText } from '../i18n';
 
 describe('Core Constants & Math Invariants', () => {
   it('enforces max simulation substep <= 1/90s', () => {
@@ -46,6 +47,14 @@ describe('Data Integrity (Materials, Assets, Audio)', () => {
       expect(vi[key].trim().length).toBeGreaterThan(0);
       expect(en[key].trim().length).toBeGreaterThan(0);
     }
+  });
+
+  it('translates interface phrases while preserving proper names', () => {
+    expect(translateText('WAVE 2   /   4 INBOUND', 'vi')).toBe('ĐỢT 2   /   4 ĐANG TỚI');
+    expect(translateText('Protect the blue freighter. Shoot the bombers marked with a red diamond.', 'vi'))
+      .toBe('Bảo vệ tàu hàng xanh. Bắn hạ oanh tạc cơ được đánh dấu hình thoi đỏ.');
+    expect(translateText('SKY FREIGHT', 'vi')).toBe('SKY FREIGHT');
+    expect(translateText('WAVE 2   /   4 INBOUND', 'en')).toBe('WAVE 2   /   4 INBOUND');
   });
 
   it('matches material dictionary keys with def.id and has valid tags/tiers', () => {

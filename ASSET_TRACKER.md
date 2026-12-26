@@ -100,3 +100,4 @@
 | :--- | :--- | :-: | :--- | :--- | :--- | :--- |
 | `brand_skyfire_logo` | `icon-2d` | `R1` | `ready-extracted` | `BLOCKING` | `src/assets/brand/skyfire-logo.svg` | Biểu trưng thép, lõi lửa cam và cánh plasma cyan; dùng trong launcher |
 | `brand_skyfire_icon` | `icon-2d` | `R1` | `ready-extracted` | `BLOCKING` | `src/assets/brand/skyfire-icon.svg` | Icon vuông đồng bộ biểu trưng; favicon web và offline |
+| `font_be_vietnam_pro` | `font` | `R1` | `ready-extracted` | `BLOCKING` | `src/assets/fonts/BeVietnamPro-Regular.ttf` | Kèm Bold weight và giấy phép `BeVietnamPro-OFL.txt`; fallback glyph tiếng Việt cho Russo One |

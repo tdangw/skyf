@@ -5386,7 +5386,10 @@ function paintBoard(){
   table=contracts[op].steps;rules=levels[level];
   const r=getLog(),next=kits.find(k=>k.cost>medals);
   $('missionChoice').textContent=contracts[op].name+'   /   '+rules.name;
-  $('medalTotal').innerHTML=medalArt()+medals+' / 36<small>'+(!persistent?'SESSION ONLY':next?'NEXT  /  '+next.name+' AT '+next.cost:'ALL KITS OPEN')+'</small>';
+  const unlockLabel=!persistent?(locale==='vi'?'CHỈ LƯU PHIÊN NÀY':'SESSION ONLY'):
+    next?(locale==='vi'?`MỞ KHÓA ${next.name} KHI ĐẠT ${next.cost} SAO`:`NEXT  /  ${next.name} AT ${next.cost}`):
+    (locale==='vi'?'ĐÃ MỞ TOÀN BỘ BỘ TRANG BỊ':'ALL KITS OPEN');
+  $('medalTotal').innerHTML=medalArt()+medals+' / 36<small>'+unlockLabel+'</small>';
   for(const [id,active] of [['missions',op],['levels',level],['kits',kitId]]){
     Array.from($(id).children).forEach((b,i)=>{
       b.setAttribute('aria-pressed',String(active===i));
@@ -5941,7 +5944,7 @@ function input(){
   $('prev').onclick=()=>select(-1);$('next').onclick=()=>select(1);
   $('start').onclick=start;$('again').onclick=()=>state==='paused'?pause():start();
   $('fire').onclick=demo;$('sound').onclick=mute;$('hangar').onclick=returnHome;$('touchPause').onclick=pause;
-  $('localeToggle').onclick=()=>{locale=locale==='vi'?'en':'vi';setLocale(locale);onLocaleChange(locale);applyLocale();overlayState()};
+  $('localeToggle').onclick=()=>{locale=locale==='vi'?'en':'vi';setLocale(locale);onLocaleChange(locale);applyLocale();if(!$('operations').hidden)paintBoard();else overlayState()};
   $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}};
   addEventListener('keydown',e=>{
     if(e.metaKey||e.altKey||e.ctrlKey)return;

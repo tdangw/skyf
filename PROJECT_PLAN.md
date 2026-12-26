@@ -180,6 +180,7 @@
 | 2026-12-27 | `R1.2` | `[IN_PROGRESS]` | Đã thêm i18n `vi/en`, mặc định `vi`, lưu locale trong Save v2 và nút chuyển ngôn ngữ ở Hangar/Pause; thêm kiểm tra độ đầy đủ key dịch. `typecheck`, `build`, `build:offline` pass. Font local R1.2.2 đang BLOCKED vì DNS workspace không phân giải GitHub sau hai lần thử; đã để Tahoma fallback. Chưa chạy unit test. |
 | 2026-12-27 | `R1.2.2` | `[DONE]` | Tìm thấy font người dùng cung cấp trong `Be_Vietnam_Pro.zip`; thêm Regular, Bold và OFL vào `src/assets/fonts/`, đăng ký asset manifest/tracker và nối local `@font-face`. |
 | 2026-12-27 | `R1.2` | `[VERIFIED]` | Hoàn tất bản dịch UI tiếng Việt/Anh, lưu locale vào Save v2, nhúng Be Vietnam Pro Regular/Bold và kiểm tra map dịch. Gate pass: typecheck, 16/16 unit tests, web build và offline single-file build. |
+| 2026-12-27 | `R1.3-DESIGN-APPROVED` | `[DONE]` | Người dùng duyệt mode 4 (`BLACK ACES`) dùng góc bám phía sau 3D hiện tại, máy bay tự tiến trong hành lang và chỉ né X/Y. Địch xuất hiện theo wave phía trước ở cự ly giao chiến; không spawn/đánh từ sau. Mode arena và các phần khác giữ nguyên. |
 
 ---
 
@@ -203,6 +204,9 @@
 - `[TODO]` **R1.3.2** Bộ điều khiển hành lang `X/Y` tiến theo trục `-Z`: lạng lách mượt, roll/boost né đạn, thanh tiến trình quãng đường `0% → 100%` tới Boss.
 - `[TODO]` **R1.3.3** AI **`turnbackBehavior`** cho địch bay qua mặt: `despawn` | `u_turn_front` (vòng quay lại phía trước) | `flank_rear` (cảnh báo sau lưng + bắn rải rồi vọt lên lại), giới hạn số chiếc quay lại đồng thời để công bằng.
 - `[TODO]` **R1.3.4** Chuyển cảnh mượt từ đoạn hành lang `100%` vào **Boss Phase Arena** trước mặt; hạ Boss là qua màn.
+- `[TODO]` **R1.3.5** Chỉ mission 4 `BLACK ACES` dùng corridor; ba mission còn lại tiếp tục `arena` bay tự do như hiện tại.
+- `[TODO]` **R1.3.6** Corridor giữ góc bám phía sau 3D hiện tại; máy bay tự tiến, người chơi chỉ điều khiển né theo X/Y trong giới hạn hành lang. Không có spawn hoặc sát thương từ sau lưng.
+- `[TODO]` **R1.3.7** Địch xuất hiện từng wave ở phía trước, giữ khoảng cách bắn giao tranh. Địch flank có thể vòng rộng nhưng phải quay lại phía trước; cảnh báo và giới hạn số địch áp sát đồng thời. Giữ encounter khiên escort/thủ lĩnh Black Aces hiện có ở wave cuối. *Làm rõ và thay thế phần “bắn rải phía sau” trong R1.3.3: địch không được spawn hoặc gây sát thương từ phía sau.*
 
 ### R1.4 — Chướng ngại vật trên không (`Obstacles`)
 - `[TODO]` **R1.4.1** Xây `systems/ObstacleSystem.ts` với 3 loại: `indestructible` (trụ thép/vách đá/xác tàu), `destructible` (thiên thạch/mảnh vỡ/thùng nhiên liệu nổ dây chuyền → rớt loot), `hazard` (sét/luồng lửa báo trước).

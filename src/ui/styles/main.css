@@ -75,7 +75,7 @@ h1{margin:.081em 0 .152em}
 #stick{position:absolute;bottom:4%;left:5%;width:clamp(98px,22vmin,159px);aspect-ratio:1;border:2px solid #fff1d1b5;background:#201a2560;border-radius:50%;pointer-events:auto}
 #stick i{position:absolute;top:31%;left:31%;width:38%;height:38%;border-radius:50%;background:#fff1d1c7;box-shadow:0 2px 2px #201a254a}
 #touchPause{position:fixed;top:2.65vh;right:2.52vw;font-size:clamp(11px,2.05vmin,14px);z-index:5}
-#localeToggle{position:fixed;top:2.65vh;left:2.52vw;width:auto;min-width:4.8em;padding:0 .35em;font-size:clamp(10px,1.55vmin,12px);z-index:15}
+#localeToggle{position:fixed;top:2.65vh;left:2.52vw;width:auto;min-width:0;height:2.35em;padding:0 .15em;font-size:clamp(9px,1.45vmin,11px);z-index:15}
 @media(max-aspect-ratio:1/1){
  :root{--u:min(1.75vw,1.16vh)}
  #brand{left:50%;top:4.34%;width:min(67vw,43vh);transform:translateX(-50%)}
@@ -84,6 +84,8 @@ h1{margin:.081em 0 .152em}
  #select{right:50%;translate:50% 0;bottom:14.7%;font-size:min(2.81vw,1.71vh)}
  #help{height:11%;font-size:min(2.05vw,1.39vh);flex-wrap:wrap;align-content:center;gap:1.147em 1.716em;padding:0 4.56%}
  #card{font-size:min(2.75vw,2.116vh)}
+ #heading{font-size:clamp(.85rem,3.6vw,.95rem)}
+ #localeToggle{top:calc(1.83vh + 3.5em);bottom:auto;left:2.3vw}
 }
 @media(pointer:coarse){#help{font-size:clamp(11px,1.385vw,15px)}#help span{display:none}#help #touchTip{display:flex}#help kbd,.action .key{display:none}.action{padding:.37em 1em}}
 @media(pointer:fine),(pointer:none){#help #touchTip{display:none}}

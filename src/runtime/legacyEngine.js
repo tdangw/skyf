@@ -12,6 +12,7 @@
  */
 import { setLocale, t } from '../i18n';
 import { LootSystem } from '../systems/LootSystem';
+import { ObstacleSystem } from '../systems/ObstacleSystem';
 import { CORRIDOR_FLIGHT, corridorSpawnPosition, getCorridorProgress, isCorridorEnemyAhead, moveCorridorAxes, selectCorridorApproachers } from '../systems/CorridorFlight';
 
 export async function mountSkyRaidersRuntime({ THREE, cloudTextureUrl, locale: initialLocale, onLocaleChange, onLootCollected }) {
@@ -56,6 +57,7 @@ const scene=new T.Scene(), camera=new T.PerspectiveCamera(62,1,.32,4700);
 const arena=new T.Group(), poster=new T.Group();
 scene.add(arena,poster);
 const lootSystem=new LootSystem(T,arena);
+const obstacleSystem=new ObstacleSystem(T,arena);
 const wingmanDrone=new T.Group();
 const droneCore=new T.Mesh(new T.SphereGeometry(1.7,12,8),new T.MeshStandardMaterial({color:0x72ffc3,emissive:0x227b70,emissiveIntensity:.72,roughness:.32}));
 const droneWingMaterial=new T.MeshStandardMaterial({color:0x254b59,metalness:.7,roughness:.3,emissive:0x12343d,emissiveIntensity:.5});
@@ -3163,6 +3165,7 @@ function nextStage(id){
 }
 function detachBattle(){
   lootSystem.clear();
+  obstacleSystem.clear();
   clearMissionProps();
   for(const part of looseParts)arena.remove(part.g);
   looseParts.length=0;restoreStructures();
@@ -3182,6 +3185,7 @@ function start(){
     heat:0,spin:0,jam:0,delay:0,rocketCD:0,rollCD:0,rollAge:0,rollDir:0,reload:0,tap:0,missile:0,
     n:0,shotAge:10,safe:0,boost:false,charge:100,empty:false,lives:rules.lives,recover:0,smoke:0,steer:0,focus:false,cause:''};
   corridorState={startZ:player.p.z,progress:0,bossArena:false};
+  obstacleSystem.reset(player.p);
   if(op===1){player.p.y=109}
   if(op===2){player.p.y=126;player.p.z=468}
   corridorMovementActive=mode==='corridor';
@@ -3390,6 +3394,13 @@ function flight(dt){
   }
   p.p.y=clamp(p.p.y,-110,253);
   if(hitScenery(p,true))return;
+  const obstacleHit=obstacleSystem.collide(p.p);
+  if(obstacleHit){
+    blast(obstacleHit.position,obstacleHit.destroyed?2.2:1.3,true);
+    if(obstacleHit.destroyed)lootSystem.spawn({kind:'material',amount:Math.max(1,obstacleHit.chainCount),id:'scrap'},obstacleHit.position,obstacleHit.id);
+    sound.play(obstacleHit.destroyed?'boom':'hit',obstacleHit.destroyed?.8:.65);
+    takeHit(obstacleHit.damage,obstacleHit.position,true,'Obstacle impact');
+  }
   p.shotAge+=dt;
   p.heat=Math.max(0,p.heat-dt*(p.jam?85:p.shotAge>.149?49:8));
   if(p.tap>0||held('Space')||(flightMouse.buttons&1))fireWeapon();
@@ -3514,6 +3525,13 @@ function projectiles(dt){
       }
     }else if(!done){
       if(fleet.root.visible&&hullSpace(b.p).lengthSq()<1){blast(b.p,.722,true);rounds.splice(j,1);continue}
+      const obstacleHit=obstacleSystem.hitSegment(old,b.p,b.damage);
+      if(obstacleHit){
+        if(obstacleHit.destroyed){blast(obstacleHit.position,3.2,true);sound.play('boom',.8);lootSystem.spawn({kind:'material',amount:Math.max(1,obstacleHit.chainCount),id:'scrap'},obstacleHit.position,obstacleHit.id)}
+        else{blast(obstacleHit.position,.72,true);sound.play('ping',.45)}
+        done=true;
+      }
+      if(done){rounds.splice(j,1);continue}
       for(const e of targets){
         if(!e.health||distanceLine(old,b.p,e.p)>(e.r+(b.rocket?1.47:.821))**2)continue;
         if(b.rocket){wound(e,b.damage,b.p,true);blast(b.p,.748)}else impactMod(e,b);
@@ -3544,6 +3562,7 @@ function battleStep(dt){
   chainLife=Math.max(0,chainLife-dt);
   quake=Math.max(0,quake-dt);redTime=Math.max(0,redTime-dt);callTime=Math.max(0,callTime-dt);impactTime=Math.max(0,impactTime-dt);
   lootSystem.tick(dt,player.p,corridorMovementActive,collectLoot);
+  obstacleSystem.tick(dt,player.p,corridorMovementActive,()=>{info('HAZARD AHEAD  /  EVADE',1.45);sound.play('alarm',.45)});
   ageEffects(dt);
   if(cinema>0){finaleTick(dt);return}
   if(cleanup&&op){clearLeg(dt);return}

@@ -209,7 +209,7 @@
 - `[DONE]` **R1.3.7** Địch xuất hiện từng wave ở phía trước, giữ khoảng cách bắn giao tranh. Địch flank có thể vòng rộng nhưng phải quay lại phía trước; cảnh báo và giới hạn số địch áp sát đồng thời. Giữ encounter khiên escort/thủ lĩnh Black Aces hiện có ở wave cuối. *Làm rõ và thay thế phần “bắn rải phía sau” trong R1.3.3: địch không được spawn hoặc gây sát thương từ phía sau.* *(Giới hạn hai địch áp sát gần nhất; các địch còn lại giữ phía trước, wave cuối giữ linked escort/shield. Không có spawn hoặc gây sát thương từ sau.)*
 
 ### R1.4 — Chướng ngại vật trên không (`Obstacles`)
-- `[TODO]` **R1.4.1** Xây `systems/ObstacleSystem.ts` với 3 loại: `indestructible` (trụ thép/vách đá/xác tàu), `destructible` (thiên thạch/mảnh vỡ/thùng nhiên liệu nổ dây chuyền → rớt loot), `hazard` (sét/luồng lửa báo trước).
+- `[DONE]` **R1.4.1** Xây `systems/ObstacleSystem.ts` với 3 loại: `indestructible` (trụ thép/vách đá/xác tàu), `destructible` (thiên thạch/mảnh vỡ/thùng nhiên liệu nổ dây chuyền → rớt loot), `hazard` (sét/luồng lửa báo trước). *(Tích hợp pillar, debris, fuel drum có chain reaction, hazard telegraph 1,2 giây, collision và loot scrap vào corridor.)*
 - `[TODO]` **R1.4.2** Ràng buộc công bằng: khe hở tối thiểu `>= 3×` sải cánh máy bay, spawn đủ xa (`>= 380–520 m`) để luôn né/phá kịp.
 
 ### R1.5 — Vật phẩm rơi ra, Tự hút (`Magnet`) & Vật phẩm Buff trong trận
@@ -247,4 +247,5 @@
 | 2026-12-26 | `R1.3.5` | `[VERIFIED]` | Kiểm tra cấu hình mode cho đủ bốn mission: METAL STORM/GATE CRASH/SKY FREIGHT giữ arena, BLACK ACES dùng corridor. Gate pass: 19/19 test, web/offline build. |
 | 2026-12-26 | `R1.3.6` | `[DONE]` | Giữ camera bám sau, tiến tự động -Z và né X/Y có giới hạn; spawn/AI giữ quy tắc phía trước. Gate pass: `typecheck`, 19/19 test, web build, offline build. |
 | 2026-12-26 | `R1.3.7` | `[DONE]` | Giới hạn hai địch áp sát cùng lúc, giữ các địch khác phía trước; cảnh báo wave và linked escort/shield ở wave cuối được giữ. Gate pass: `typecheck`, 20/20 test, web build, offline build. |
+| 2026-12-26 | `R1.4.1` | `[DONE]` | Thêm `ObstacleSystem.ts` với indestructible pillar, destructible rock/fuel drum (chain reaction + scrap loot), và hazard có telegraph; chỉ hoạt động trong corridor. Gate pass: `typecheck`, 23/23 test, web build, offline build. |
 

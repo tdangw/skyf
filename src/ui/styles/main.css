@@ -87,7 +87,7 @@ h1{margin:.081em 0 .152em}
  #heading{font-size:clamp(.75rem,3vw,.85rem);white-space:nowrap}
  #localeToggle{top:calc(1.83vh + 3.5em);bottom:auto;left:2.3vw}
 }
-@media(max-width:800px){#heading{font-size:clamp(.75rem,2.4vw,.95rem);white-space:nowrap}}
+@media(max-width:1200px) and (orientation:landscape),(max-height:600px) and (orientation:landscape){#card #heading.popupTitle{font-size:clamp(.75rem,2vw,.9rem);white-space:nowrap;text-wrap:nowrap;overflow-wrap:normal;word-break:keep-all}}
 @media(pointer:coarse){#help{font-size:clamp(11px,1.385vw,15px)}#help span{display:none}#help #touchTip{display:flex}#help kbd,.action .key{display:none}.action{padding:.37em 1em}}
 @media(pointer:fine),(pointer:none){#help #touchTip{display:none}}
 #rangeButton{width:auto;padding:0 .9em;background:var(--gold);gap:.54em}

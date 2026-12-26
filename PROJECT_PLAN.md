@@ -231,3 +231,7 @@
 - `[TODO]` **R1.7.1** Thêm đồng hồ FPS nhẹ, bật/tắt bằng nút UI và phím backtick (`), giữ trạng thái hiển thị khi chuyển giữa Hangar/Pause/gameplay.
 - `[VERIFIED]` **R1.7.2** Rà soát `.antigravityignore` để bỏ qua dependency, output build, lockfile và log không cần đưa vào ngữ cảnh. *(Đã có cấu hình `node_modules/`, `package-lock.json`, `dist/`, `build/`, `.vite/`, `.git/` và log npm/yarn.)*
 
+### Quy ước bản dịch (bổ sung R1.2)
+- Giữ nguyên tiếng Anh với tên chế độ/nhiệm vụ, tên độ khó và tên riêng trong game (ví dụ: `RAID`, `TIME TRIAL`, `ESCORT`, `BOUNTY`, `ROOKIE`, `RAIDER`, `ACE`, `BLACK ACES`, `DREADJAW`).
+- Dịch nhãn mô tả, mục tiêu, hướng dẫn và nội dung thông thường sang tiếng Việt theo đúng ngữ cảnh.
+

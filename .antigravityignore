@@ -1,0 +1,12 @@
+# Thư mục thư viện & build (Tuyệt đối không cần đọc)
+node_modules/
+package-lock.json
+dist/
+build/
+.vite/
+.git/
+
+# Chỉ chặn log rác của trình quản lý gói
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

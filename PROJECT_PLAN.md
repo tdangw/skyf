@@ -221,7 +221,7 @@
   - `buff_wingman` (`Wingman Drone` — máy bay con bay kẹp cánh tự bắn phụ)
   - `buff_magnet` *(gợi ý)*: hút toàn bộ loot đang có trên màn hình
   - `buff_rapid` *(gợi ý)*: tăng tốc bắn + giảm heat tạm thời
-- `[TODO]` **R1.5.4** HUD hiển thị icon + thanh thời gian buff đang hoạt động & badge `Lv` súng tạm.
+- `[DONE]` **R1.5.4** HUD hiển thị icon + thanh thời gian buff đang hoạt động & badge `Lv` súng tạm. *(HUD vẽ icon riêng cho Overcharge/Aegis/Wingman, đồng hồ đếm ngược và thanh thời lượng; Overcharge hiển thị badge `GUN Lv 1–3`.)*
 
 ### R1.6 — Thụ hưởng vào tiến trình M1 & M3 (lộ trình ưu tiên đề xuất)
 - `[TODO]` **R1.6.1** *(Ưu tiên chơi thử sớm)* Sau khi chốt `R1.1–R1.2`, làm **`R1.5` (Loot + Auto-Magnet + Buff + Drone)** + **`R1.3/R1.4` (1 màn `corridor` mẫu có thiên thạch & Boss cuối)** để thấy sự khác biệt rõ rệt ngay trong game.
@@ -239,4 +239,5 @@
 | 2026-12-26 | `R1.5.1` | `[DONE]` | Thêm `systems/LootSystem.ts`, pickup 3D rơi từ địch cho loại EXP/GOLD/HP/MP/SHARD/nguyên liệu/blueprint, thu bằng va chạm và lưu phần thưởng tiến trình vào Save v2. Gate pass: `typecheck`, 16/16 test, web build, offline build. Tích hợp corridor sẽ nối ở R1.3. |
 | 2026-12-26 | `R1.5.2` | `[DONE]` | Thêm Auto-Magnet bán kính 42 m với gia tốc và tốc độ tối đa; corridor có trôi Z chậm và ưu tiên lực hút X/Y. Pickup phát `fx_pickup_loot` bằng synth cục bộ. Gate pass: `typecheck`, 16/16 test, web build, offline build. |
 | 2026-12-26 | `R1.5.3` | `[DONE]` | Thêm Combat Buff Pickup Overcharge (tối đa +75% damage, cộng tầng), Aegis (tối đa 120 shield HP, 12 giây mỗi lần nhặt) và Wingman Drone (12 giây, tự bắn mục tiêu gần). Gate pass: `typecheck`, 16/16 test, web build, offline build. |
+| 2026-12-26 | `R1.5.4` | `[DONE]` | Thêm HUD icon và thanh thời gian còn lại cho ba buff; Overcharge hiển thị `GUN Lv 1–3`. Gate pass: `typecheck`, 16/16 test, web build, offline build. |
 

@@ -111,7 +111,7 @@ const vietnameseCopy: Readonly<Record<string, string>> = {
   'ESCORTS': 'HỘ TỐNG', 'BOMBERS': 'OANH TẠC CƠ', 'GATES': 'CỔNG', 'WAVE': 'ĐỢT',
   'Perfect': 'Hoàn hảo', 'BULLSEYE   /   ': 'CHÍNH TÂM  /  ', 'GATE   /   ': 'CỔNG  /  ',
   'Rocket swarm': 'Bầy tên lửa', 'Tesla cannon': 'Pháo Tesla',
-  'OVERCHARGE': 'QUÁ TẢI', 'AEGIS': 'GIÁP NĂNG LƯỢNG', 'WINGMAN': 'MÁY BAY HỘ TỐNG',
+  'OVERCHARGE': 'QUÁ TẢI', 'AEGIS': 'GIÁP NĂNG LƯỢNG', 'WINGMAN': 'MÁY BAY HỘ TỐNG', 'GUN Lv ': 'SÚNG Lv ',
   'Flamethrower': 'Súng phun lửa', 'Magnetic harpoon': 'Móc kéo từ tính',
   'Unable to start SKYFIRE. Please check that WebGL is enabled. ': 'Không thể khởi chạy SKYFIRE. Hãy kiểm tra WebGL đã được bật chưa. ',
 };

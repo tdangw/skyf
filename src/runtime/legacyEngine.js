@@ -4546,6 +4546,30 @@ function closingFire(){
   }
   return closest<.734;
 }
+function paintBuffHUD(){
+  if(!player||state==='launch')return;
+  const p=player,buffs=[];
+  if(p.damageBuffUntil>clock){
+    const gunLevel=Math.max(1,Math.round(((p.damageBuff||1)-1)/.25));
+    buffs.push({name:'GUN Lv '+gunLevel,tag:'DMG',time:p.damageBuffUntil-clock,total:10,color:'#ff7048'});
+  }
+  if(p.aegis>0&&p.aegisUntil>clock)buffs.push({name:'AEGIS',tag:'SHD',time:p.aegisUntil-clock,total:12,color:'#67d7ff',value:Math.ceil(p.aegis)});
+  if(p.wingmanUntil>clock)buffs.push({name:'WINGMAN',tag:'DRN',time:p.wingmanUntil-clock,total:12,color:'#72ffc3'});
+  if(!buffs.length)return;
+  const slot=111,width=buffs.length*slot,s=coarse?.82:.9;
+  block(W*.5,H-(coarse?183:92)*u,()=>{
+    buffs.forEach((buff,i)=>{
+      const x=-width/2+i*slot;
+      plate(x,-22,slot-5,45,'#556b7b',5);
+      disc(x+14,-5,9,buff.color,black,1.4);
+      word(buff.tag,x+14,-5,8,black,'center',.5);
+      word(buff.name,x+27,-12,11,creamUI,'left',1.1);
+      word((buff.value!==undefined?buff.value+'  /  ':'')+Math.max(0,buff.time).toFixed(1)+'s',x+27,1,10,gold,'left',.8);
+      tag(x+7,13,slot-20,4,'#48495b',2);
+      tag(x+7,13,(slot-20)*clamp(buff.time/buff.total),4,buff.color,2);
+    });
+  },u*s);
+}
 function paintHUD(){
   ctx.clearRect(0,0,W,H);ctx.lineJoin='round';
   if(state==='battle'||state==='launch')assistStatus();
@@ -4638,6 +4662,7 @@ function paintHUD(){
       },u*small*(.688+.365*smooth(0,.132,a.age)));
     }
   }
+  paintBuffHUD();
 }
 
 // Mission loot. A mechanism and a cartridge can be fitted independently.

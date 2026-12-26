@@ -13,8 +13,6 @@
 import { setLocale, t } from '../i18n';
 import { AudioEngine } from '../audio/AudioEngine';
 import { LootSystem } from '../systems/LootSystem';
-import { ObstacleSystem } from '../systems/ObstacleSystem';
-import { CORRIDOR_FLIGHT, corridorSpawnPosition, getCorridorProgress, isCorridorEnemyAhead, moveCorridorAxes, selectCorridorApproachers } from '../systems/CorridorFlight';
 
 export async function mountSkyRaidersRuntime({ THREE, cloudTextureUrl, thirdPartyLicenses, locale: initialLocale, onLocaleChange, onLootCollected }) {
 await document.fonts.load('32px Russo');
@@ -99,7 +97,6 @@ const scene=new T.Scene(), camera=new T.PerspectiveCamera(62,1,.32,4700);
 const arena=new T.Group(), poster=new T.Group();
 scene.add(arena,poster);
 const lootSystem=new LootSystem(T,arena);
-const obstacleSystem=new ObstacleSystem(T,arena);
 const wingmanDrone=new T.Group();
 const droneCore=new T.Mesh(new T.SphereGeometry(1.7,12,8),new T.MeshStandardMaterial({color:0x72ffc3,emissive:0x227b70,emissiveIntensity:.72,roughness:.32}));
 const droneWingMaterial=new T.MeshStandardMaterial({color:0x254b59,metalness:.7,roughness:.3,emissive:0x12343d,emissiveIntensity:.5});
@@ -2799,7 +2796,6 @@ function clearRun(e,delay){
 }
 function pilotStep(e,dt,p,dist){
   const {ai,role,side}=e,ace=role===3,big=role===1,ram=role===2;
-  const mayApproach=!corridorMovementActive||selectCorridorApproachers(p.p.z,targets.map(other=>({id:other.index,z:other.p.z,alive:other.health>0}))).includes(e.index);
   for(const key of ['escape','pass','evade','grace','run','stun'])e[key]=Math.max(0,e[key]-dt);
   e.roll=e.evade&&ace?TAU*smooth(.78,0,e.evade)*side:0;
   const dif=e.p.clone().sub(p.p),ahead=dif.dot(p.f)/(dist||1),sideways=dif.dot(p.r);
@@ -2825,15 +2821,7 @@ function pilotStep(e,dt,p,dist){
     }
   }
   let goal=p.p.clone(),speed=ai.speed,turnCap=ai.turn,mode='intercept';
-  if(corridorMovementActive&&e.p.z>p.p.z-140&&!mayApproach){
-    goal.set(clamp(e.p.x*.45+p.p.x*.55,-92,92),clamp(e.p.y*.4+p.p.y*.6,32,148),p.p.z-215);
-    speed=Math.max(ai.speed,p.speed*1.12);turnCap=Math.max(ai.turn,1.42);mode='hold_front';
-    e.wind=e.charge=e.run=0;e.shot=null;
-  }else if(corridorMovementActive&&e.p.z>p.p.z-36){
-    goal.set(clamp(e.p.x*.45+p.p.x*.55,-92,92),clamp(e.p.y*.4+p.p.y*.6,32,148),p.p.z-205);
-    speed=Math.max(ai.speed,p.speed*1.12);turnCap=Math.max(ai.turn,1.42);mode='turnback';
-    e.wind=e.charge=e.run=0;e.shot=null;
-  }else if(home&&!corridorMovementActive){
+  if(home){
     goal.set(e.p.x*.25,91,e.p.z*.25);turnCap=1.71;mode='rejoin';
     if(e.charge||e.run)clearRun(e,.7);
   }else if(caught||e.stun>0){
@@ -2928,12 +2916,6 @@ function pilotStep(e,dt,p,dist){
   e.v.copy(forward(e.yaw,e.pitch)).multiplyScalar(e.speed);
   if(caught&&dist>52)e.v.addScaledVector(to,Math.min(138,dist*.69));
   e.p.addScaledVector(e.v,dt);e.p.y=clamp(e.p.y,-61,222);e.mode=mode;
-  if(corridorMovementActive&&!isCorridorEnemyAhead(p.p.z,e.p.z,36)){
-    const returning=targets.filter(other=>other!==e&&other.health&&other.p.z>p.p.z-140).length;
-    if(returning>=2&&!e.obj)e.turnbackBehavior='despawn';
-    if(e.turnbackBehavior==='despawn'){e.health=0;arena.remove(e.body);return false}
-    e.p.z=p.p.z-40;e.v.z=-Math.max(p.speed*1.12,ai.speed);e.wind=0;e.shot=null;e.mode='turnback';return false;
-  }
   if(hitScenery(e,false))return false;
   if(dist<e.r+6.72)collidePilots(p,e);
   if(!e.health)return false;
@@ -3147,7 +3129,7 @@ function tickWeapons(dt,p){
 
 
 const keys=new Set(),held=(...k)=>k.some(code=>keys.has(code)),stick={x:0,y:0};
-let state='title',previous,player=null,targets=[],mines=[],kills=0,score=0,stage=0,stageAge=0,clock=0,cleanup=0,countdown=0,mode='',corridorMovementActive=false,corridorState={startZ:0,progress:0,bossArena:false},best=0,mobilePursuitToggle=false;
+let state='title',previous,player=null,targets=[],mines=[],kills=0,score=0,stage=0,stageAge=0,clock=0,cleanup=0,countdown=0,best=0,mobilePursuitToggle=false;
 let aiming=null,marker=null,cinema=0,quake=0,redTime=0,impactTime=0,callout='',callTime=0,offCourse=false,chain=0,chainLife=0,uid=0,damageSide=0;
 const SAVE='sky-raiders-storm-v1';
 try{best=Math.max(0,Number(localStorage.getItem(SAVE))||0)}catch{}
@@ -3203,7 +3185,6 @@ function nextStage(id){
 }
 function detachBattle(){
   lootSystem.clear();
-  obstacleSystem.clear();
   clearMissionProps();
   for(const part of looseParts)arena.remove(part.g);
   looseParts.length=0;restoreStructures();
@@ -3212,8 +3193,6 @@ function detachBattle(){
   restoreFlagship();
 }
 function start(){
-  mode=contracts[op].flightMode;
-  corridorMovementActive=false;
   sound.unlock();sound.clear();clearInput();battlefield();detachBattle();
   clock=score=stage=stageAge=cleanup=kills=redTime=quake=callTime=chain=chainLife=cinema=uid=impactTime=0;
   offCourse=false;
@@ -3222,11 +3201,8 @@ function start(){
   player={kit,plane,load:armament(kit),hp:kit.armor,p:V(0,48,422),v:V(0,0,-kit.v),speed:kit.v,bank:0,yaw:0,pitch:0,
     heat:0,spin:0,jam:0,delay:0,rocketCD:0,rollCD:0,rollAge:0,rollDir:0,reload:0,tap:0,missile:0,
     n:0,shotAge:10,safe:0,boost:false,charge:100,empty:false,lives:rules.lives,recover:0,smoke:0,steer:0,focus:false,cause:''};
-  corridorState={startZ:player.p.z,progress:0,bossArena:false};
-  obstacleSystem.reset(player.p);
   if(op===1){player.p.y=109}
   if(op===2){player.p.y=126;player.p.z=468}
-  corridorMovementActive=mode==='corridor';
   resetStick(player);orient(player);arena.add(plane.root);plane.root.scale.setScalar(1);plane.root.visible=true;plane.head.rotation.y=0;plane.head.rotation.z=0;
   poster.visible=false;arena.visible=true;nextStage(0);
   state='launch';countdown=2.637;sound.level();sound.play('count');
@@ -3412,33 +3388,20 @@ function flight(dt){
   p.impact=Math.max(0,p.impact-dt);
   p.spin=p.rollAge?-TAU*p.rollDir*smooth(.673,0,p.rollAge):0;
   const mouseBoost=mouseThrottle(dt);
-  const acc=(held('ShiftLeft','ShiftRight')||mouseBoost)&&!p.empty&&!corridorState.bossArena;
+  const acc=(held('ShiftLeft','ShiftRight')||mouseBoost)&&!p.empty;
   if(acc!==p.boost&&acc)sound.play('boost',.742);
   p.boost=acc;p.charge=clamp(p.charge+dt*(acc?-29:kitId===1?23.8:17),0,100);
   if(!p.charge)p.empty=true;
   if(p.charge>21)p.empty=false;
   guidePlane(p,dt);
   const brake=p.focus&&!!marker&&op!==1&&clock>=p.extendUntil&&marker.dist<158&&marker.dist>18;
-  const speed=corridorMovementActive&&corridorState.bossArena?0:(p.kit.v+(acc?48:0))*(brake&&!acc?.623:1);
+  const speed=(p.kit.v+(acc?48:0))*(brake&&!acc?.623:1);
   p.speed=mix(p.speed,speed,damp(2.79,dt));
   orient(p);p.v.copy(p.f).multiplyScalar(p.speed);
   if(p.rollAge)p.v.addScaledVector(p.r,p.rollDir*55*Math.sin(PI*p.rollAge/.673));
   p.p.addScaledVector(p.v,dt);
-  if(corridorMovementActive){
-    p.p.x=clamp(p.p.x,-CORRIDOR_FLIGHT.halfWidth,CORRIDOR_FLIGHT.halfWidth);
-    p.p.y=clamp(p.p.y,CORRIDOR_FLIGHT.floorY,CORRIDOR_FLIGHT.ceilingY);
-    corridorState.progress=getCorridorProgress(corridorState.startZ,p.p.z);
-    if(corridorState.progress>=1&&!corridorState.bossArena)enterCorridorBossArena();
-  }
   p.p.y=clamp(p.p.y,-110,253);
   if(hitScenery(p,true))return;
-  const obstacleHit=obstacleSystem.collide(p.p);
-  if(obstacleHit){
-    blast(obstacleHit.position,obstacleHit.destroyed?2.2:1.3,true);
-    if(obstacleHit.destroyed)lootSystem.spawn({kind:'material',amount:Math.max(1,obstacleHit.chainCount),id:'scrap'},obstacleHit.position,obstacleHit.id);
-    sound.play(obstacleHit.destroyed?'boom':'hit',obstacleHit.destroyed?.8:.65);
-    takeHit(obstacleHit.damage,obstacleHit.position,true,'Obstacle impact');
-  }
   p.shotAge+=dt;
   p.heat=Math.max(0,p.heat-dt*(p.jam?85:p.shotAge>.149?49:8));
   if(p.tap>0||held('Space')||(flightMouse.buttons&1))fireWeapon();
@@ -3563,13 +3526,6 @@ function projectiles(dt){
       }
     }else if(!done){
       if(fleet.root.visible&&hullSpace(b.p).lengthSq()<1){blast(b.p,.722,true);rounds.splice(j,1);continue}
-      const obstacleHit=obstacleSystem.hitSegment(old,b.p,b.damage);
-      if(obstacleHit){
-        if(obstacleHit.destroyed){blast(obstacleHit.position,3.2,true);sound.play('boom',.8);lootSystem.spawn({kind:'material',amount:Math.max(1,obstacleHit.chainCount),id:'scrap'},obstacleHit.position,obstacleHit.id)}
-        else{blast(obstacleHit.position,.72,true);sound.play('ping',.45)}
-        done=true;
-      }
-      if(done){rounds.splice(j,1);continue}
       for(const e of targets){
         if(!e.health||distanceLine(old,b.p,e.p)>(e.r+(b.rocket?1.47:.821))**2)continue;
         if(b.rocket){wound(e,b.damage,b.p,true);blast(b.p,.748)}else impactMod(e,b);
@@ -3599,8 +3555,7 @@ function battleStep(dt){
   clock+=dt;stageAge+=dt;
   chainLife=Math.max(0,chainLife-dt);
   quake=Math.max(0,quake-dt);redTime=Math.max(0,redTime-dt);callTime=Math.max(0,callTime-dt);impactTime=Math.max(0,impactTime-dt);
-  lootSystem.tick(dt,player.p,corridorMovementActive,collectLoot);
-  obstacleSystem.tick(dt,player.p,corridorMovementActive,()=>{info('HAZARD AHEAD  /  EVADE',1.45);sound.play('alarm',.45)});
+  lootSystem.tick(dt,player.p,collectLoot);
   ageEffects(dt);
   if(cinema>0){finaleTick(dt);return}
   if(cleanup&&op){clearLeg(dt);return}
@@ -3675,13 +3630,6 @@ function guidePlane(p,dt){
   const sy=useMouse?flightMouse.v:shapeStick(stick.y);
   const steering=clamp(shapeKey(kx,p.horizontalTime,cfg.fine)+sx,-1,1);
   const vertical=shapeKey(ky,p.verticalTime,cfg.fine);
-  if(corridorMovementActive){
-    const axes=moveCorridorAxes(p.p.x,p.p.y,steering,ky?vertical:sy,dt);
-    p.p.x=axes.x;p.p.y=axes.y;p.yaw=p.pitch=p.yawRate=p.pitchRate=0;
-    p.focus=false;p.lock=null;p.extendUntil=0;p.steer=steering;
-    p.bank=mix(p.bank,-.36*steering,damp(6.2,dt));
-    return;
-  }
   const rho=Math.hypot(p.p.x,p.p.z);
   if(rho>681)offCourse=true;
   if(rho<626)offCourse=false;
@@ -4672,15 +4620,6 @@ function paintBuffHUD(){
     });
   },u*s);
 }
-function paintCorridorProgress(){
-  if(!corridorMovementActive)return;
-  const progress=clamp(corridorState.progress);
-  block(W*.5,H*.132,()=>{
-    plate(-129,-15,258,30,'#67d7ff',6);
-    word('TO BOSS  '+Math.round(progress*100)+'%',0,-4,13,creamUI,'center',1.2);
-    tag(-112,7,224,4,'#46485a',2);tag(-112,7,224*progress,4,mint,2);
-  },u*(coarse?.84:.92));
-}
 function paintHUD(){
   ctx.clearRect(0,0,W,H);ctx.lineJoin='round';
   if(state==='battle'||state==='launch')assistStatus();
@@ -4773,7 +4712,7 @@ function paintHUD(){
       },u*small*(.688+.365*smooth(0,.132,a.age)));
     }
   }
-  paintCorridorProgress();paintBuffHUD();
+  paintBuffHUD();
 }
 
 // Mission loot. A mechanism and a cartridge can be fitted independently.
@@ -5482,13 +5421,13 @@ function paintTowers(b){
 
 // The flight log is local to this copy. Each contract and difficulty has its own records.
 const contracts=[
-  {name:'METAL STORM',kind:'RAID',flightMode:'arena',color:'#ffb328',brief:'Break the patrol, silence the flak and tear Dreadjaw apart.',par:95,
+  {name:'METAL STORM',kind:'RAID',color:'#ffb328',brief:'Break the patrol, silence the flak and tear Dreadjaw apart.',par:95,
    steps:[['BREAK THE PATROL','Clear all three patrol waves',0],['SILENCE THE FLAK','Knock out three gun batteries',3],['DREADJAW ENGINES','Destroy four airship engines',4],['DREADJAW CORE','Destroy the exposed reactor',1]]},
-  {name:'GATE CRASH',kind:'TIME TRIAL',flightMode:'arena',color:'#4de6cc',brief:'Fly through 12 gold gates. Each gate adds time. Boost on the straights.',par:45,
+  {name:'GATE CRASH',kind:'TIME TRIAL',color:'#4de6cc',brief:'Fly through 12 gold gates. Each gate adds time. Boost on the straights.',par:45,
    steps:[['GATE CRASH','Fly through the gold gates',4],['BANK & BURN','Follow the gates over the islands',4],['FINAL SPRINT','Boost through the last four gates',4]]},
-  {name:'SKY FREIGHT',kind:'ESCORT',flightMode:'arena',color:'#80d7ff',brief:'Protect the blue freighter. Shoot the bombers marked with a red diamond.',par:0,
+  {name:'SKY FREIGHT',kind:'ESCORT',color:'#80d7ff',brief:'Protect the blue freighter. Shoot the bombers marked with a red diamond.',par:0,
    steps:[['LIFT OFF','Defend the freighter from bombers',1],['CROSSFIRE','Stop the pincer attack',1],['HOME STRETCH','Protect the cargo until docking',1]]},
-  {name:'BLACK ACES',kind:'BOUNTY',flightMode:'arena',color:'#ff7853',brief:'Shoot the linked escorts to drop each ace’s shield, then hunt the leader.',par:66,
+  {name:'BLACK ACES',kind:'BOUNTY',color:'#ff7853',brief:'Shoot the linked escorts to drop each ace’s shield, then hunt the leader.',par:66,
    steps:[['RED FANG','Break the shield by shooting the escort',1],['IRON MAW','Destroy both shield escorts',1],['VOLT VIPER','Watch for reserve escorts',1]]}
 ];
 const levels=[
@@ -5849,15 +5788,6 @@ function launchPoint(p,dir,distance,height){
   return V(p.x*.34,196,p.z*.34);
 }
 function spawnWing(roles,objective=false,offset=0){
-  if(corridorMovementActive){
-    return roles.map((role,i)=>{
-      const lane=corridorSpawnPosition(player.p.x,player.p.y,player.p.z,i,sortie.side);
-      const at=V(lane.x,lane.y,lane.z);
-      const e=spawnPlane(i+3,at,objective,role);
-      e.turnbackBehavior='u_turn_front';e.yaw=Math.PI;e.pitch=0;e.v.copy(forward(e.yaw,e.pitch)).multiplyScalar(e.speed);
-      return e;
-    });
-  }
   const a=player.p.clone().setY(0),dir=a.length()>365?bearing(a.negate()):player.yaw;
   return roles.map((role,i)=>{
     const angle=dir+sortie.side*(offset+[.23,-.63,1.05,-1.29,.62,-.18][i]);
@@ -5892,7 +5822,6 @@ function missionLeg(i){
     if(i)sortie.cargo.hp=Math.min(sortie.cargo.max,sortie.cargo.hp+16);
     convoyWave();return;
   }
-  if(corridorMovementActive){info('WAVE '+(i+1)+'  /  ENEMIES AHEAD',1.55);sound.play('alarm',.48)}
   const role=[0,1,3][i];
   const team=spawnWing([role,i===1?0:1,...(i===1||level===2?[i===1?3:0]:[])]);
   const leader=team[0];
@@ -5904,17 +5833,6 @@ function missionLeg(i){
   linkEscorts(leader,team.slice(1));
   // These interceptors defend the ace without adding extra shield links.
   coverFlight([HUNTER,HUNTER,ACE].slice(0,level+1),1.08);
-}
-function enterCorridorBossArena(){
-  corridorState.bossArena=true;corridorState.progress=1;
-  if(stage<2){
-    for(const e of targets)if(e.body.parent===arena)arena.remove(e.body);
-    targets=[];mines=[];rounds.length=0;
-    nextStage(2);
-  }
-  const gate=player.p.clone().addScaledVector(player.f,142);
-  particle(gate,V(),.82,46,0x67d7ff,'ring');
-  sound.play('wham',.74);info('BOSS PHASE ARENA  /  BLACK ACES',2.1);
 }
 function linkEscorts(leader,escorts){
   leader.shielded=true;leader.obj=false;

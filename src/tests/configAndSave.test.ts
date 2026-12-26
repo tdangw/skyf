@@ -11,8 +11,6 @@ import { DIFFICULTY_LEVELS, CONTROL_PROFILES } from '../config/difficulties';
 import { FLIGHT_KITS } from '../config/kits';
 import { LEGACY_SAVE_KEYS } from '../core/constants';
 import { countStars, createDefaultSaveV2, loadSaveData, persistSaveData, SAVE_V2_KEY, totalStars } from '../core/SaveManager';
-import { GameStateManager } from '../core/GameState';
-import { corridorSpawnPosition, getCorridorProgress, isCorridorEnemyAhead, moveCorridorAxes, selectCorridorApproachers } from '../systems/CorridorFlight';
 
 function makeMemoryStorage(initial: Record<string, string> = {}): Storage {
   const map = new Map(Object.entries(initial));
@@ -79,40 +77,6 @@ describe('Original Game Config Parity', () => {
       ['RACK', 9],
     ]);
     expect(CONTROL_PROFILES).toHaveLength(3);
-    expect(MISSION_CONTRACTS.map((mission) => mission.flightMode)).toEqual(['arena', 'arena', 'arena', 'arena']);
-  });
-});
-
-describe('Flight mode state', () => {
-  it('defaults to arena and can select corridor', () => {
-    const state = new GameStateManager();
-    expect(state.flightMode).toBe('arena');
-    state.setFlightMode('corridor');
-    expect(state.flightMode).toBe('corridor');
-  });
-
-  it('keeps corridor steering inside X/Y bounds and clamps boss progress', () => {
-    expect(moveCorridorAxes(110, 155, 1, 1, 1)).toEqual({ x: 112, y: 156 });
-    expect(moveCorridorAxes(-111, 25, -1, -1, 1)).toEqual({ x: -112, y: 24 });
-    expect(getCorridorProgress(422, -478)).toBeCloseTo(.25);
-    expect(getCorridorProgress(422, -4000)).toBe(1);
-  });
-
-  it('places corridor waves ahead of the player inside the flight lanes', () => {
-    const spawn = corridorSpawnPosition(0, 48, 422, 0, 1);
-    expect(spawn.z).toBeLessThan(422);
-    expect(isCorridorEnemyAhead(422, spawn.z)).toBe(true);
-    expect(isCorridorEnemyAhead(422, 390)).toBe(false);
-  });
-
-  it('limits close corridor approach to the two nearest living enemies ahead', () => {
-    expect(selectCorridorApproachers(500, [
-      { id: 3, z: 380, alive: true },
-      { id: 2, z: 350, alive: true },
-      { id: 1, z: 420, alive: true },
-      { id: 4, z: 330, alive: false },
-      { id: 5, z: 515, alive: true },
-    ])).toEqual([1, 3]);
   });
 });
 

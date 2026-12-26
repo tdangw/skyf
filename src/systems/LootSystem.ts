@@ -98,7 +98,7 @@ export class LootSystem {
     return true;
   }
 
-  tick(dt: number, playerPosition: THREE_NS.Vector3, corridor: boolean, onCollect: (reward: LootReward) => void): void {
+  tick(dt: number, playerPosition: THREE_NS.Vector3, onCollect: (reward: LootReward) => void): void {
     assertInvariant(Number.isFinite(dt) && dt >= 0, 'LootSystem.tick', 'dt must be finite and nonnegative');
     for (let i = this.pickups.length - 1; i >= 0; i--) {
       const pickup = this.pickups[i];
@@ -112,7 +112,7 @@ export class LootSystem {
         const b = 3 * u * u * t;
         const c = 3 * u * t * t;
         const d = t * t * t;
-        pickup.control1.set(pickup.magnetStart.x + pickup.curveX, pickup.magnetStart.y + (corridor ? 12 : 8), pickup.magnetStart.z + pickup.curveZ);
+        pickup.control1.set(pickup.magnetStart.x + pickup.curveX, pickup.magnetStart.y + 8, pickup.magnetStart.z + pickup.curveZ);
         pickup.control2.set(playerPosition.x + pickup.curveX * 0.22, playerPosition.y + 3, playerPosition.z + pickup.curveZ * 0.22);
         pickup.group.position.set(
           a * pickup.magnetStart.x + b * pickup.control1.x + c * pickup.control2.x + d * playerPosition.x,
@@ -135,10 +135,6 @@ export class LootSystem {
       } else {
         pickup.velocity.set(0, 0, 0);
         pickup.group.position.y = pickup.restY + Math.sin(pickup.age * 2.4 + pickup.phase) * 0.5;
-        if (corridor) {
-          const dz = playerPosition.z - pickup.group.position.z;
-          pickup.group.position.z += Math.sign(dz) * Math.min(12, Math.abs(dz) * 0.025) * dt;
-        }
         const dx = playerPosition.x - pickup.group.position.x;
         const dy = playerPosition.y - pickup.group.position.y;
         const dz = playerPosition.z - pickup.group.position.z;
@@ -147,11 +143,11 @@ export class LootSystem {
           pickup.magnetized = true;
           pickup.magnetStart.copy(pickup.group.position);
           const horizontal = Math.hypot(dx, dz) || 1;
-          const curve = (corridor ? 16 : 12) * pickup.curveSide;
+          const curve = 12 * pickup.curveSide;
           pickup.curveX = (-dz / horizontal) * curve;
           pickup.curveZ = (dx / horizontal) * curve;
           pickup.magnetProgress = 0;
-          pickup.magnetDuration = Math.max(0.2, Math.min(0.62, distance / (corridor ? 88 : 112)));
+          pickup.magnetDuration = Math.max(0.2, Math.min(0.62, distance / 112));
         }
       }
       if (pickup.group.position.distanceToSquared(playerPosition) <= 8.5 ** 2) {

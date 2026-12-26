@@ -29,7 +29,7 @@ export const en: TranslationTable = {
   boost: 'BOOST',
   languageToggleLabel: 'Change language',
   fpsToggleLabel: 'Toggle FPS display',
-  credits: 'Project credits',
+  credits: 'Credits',
   creditsTitle: 'CREDITS',
   creditOrigin: 'ORIGINAL CONCEPT / PROTOTYPE',
   creditOriginalBy: 'Shared by',

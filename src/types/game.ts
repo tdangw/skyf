@@ -19,7 +19,6 @@ import type { Locale } from '../i18n/types';
 export type GamePhase = 'title' | 'launch' | 'battle' | 'pause' | 'win' | 'lost';
 
 export type SkyMode = 'AUTO SKY' | 'SUNSET' | 'STORM' | 'NIGHT' | 'DAY';
-export type FlightMode = 'arena' | 'corridor';
 
 export type DifficultyId = 0 | 1 | 2; // 0: Rookie, 1: Raider, 2: Ace
 

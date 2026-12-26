@@ -37,7 +37,7 @@
 | **3 `localStorage` key gốc** | `sky-raiders-storm-v1`, `sky-raiders-brass-bay-v1-handling`, `sky-raiders-metal-storm-operations-v1` (giữ tương thích khi migrate sang Save `v2`) |
 | **Tài nguyên nhân vật** | `HP` (Hull/Giáp), `MP` (Energy cho Active Skills), `EXP` (Level/SP), `Heat` (súng chính + `REDLINE`), `Boost` (động cơ) |
 | **Tiền tệ** | `GOLD` (Brass Credits) + `SHARD` (`10 Mảnh` → `1 CRYSTAL` hoàn chỉnh) |
-| **Flight mode đang dùng** | Cả bốn mission dùng `arena` bay tự do. `BLACK ACES` giữ gameplay gốc; corridor/R1.3 đã bị loại khỏi gameplay hiện tại và chỉ còn là code/lịch sử lưu trữ. Không bật lại nếu chưa được người dùng duyệt lại. |
+| **Flight mode đang dùng** | Cả bốn mission dùng `arena` bay tự do. `BLACK ACES` giữ gameplay gốc; `corridor` đã bị loại khỏi gameplay và code tại R1.8.9. Các mục R1.3/R1.4 dưới đây chỉ lưu lịch sử quyết định, không phải roadmap hay tính năng có thể bật. |
 | **Trang bị máy bay** | 9 ô (`fuselage`, `wingLeft`, `wingRight`, `tail`, `engine`, `canopy`, `primaryWeapon`, `specialWeapon`, `core`) + 3 ô phụ kiện (`HP`, `MP`, `Coolant`) |
 | **Độ bền** | Khởi đầu = 0 đồ lắp thêm (mọi ô mặc định vô hạn độ bền). Đồ lắp thêm có độ bền riêng; về `0%` = `Broken` (KHÔNG sửa được, chỉ Tái chế) → ô đó rơi về **Mặc định**. Giữa trận giữ tạm 50% chỉ số tới hết màn mới khóa. |
 | **Cường hóa & Pity** | Có tỉ lệ thất bại, **không tụt cấp / không vỡ đồ** (chỉ mất phí + nguyên liệu). **`+1%` may mắn dùng chung toàn Lò rèn** (`forge.pityBonus`), reset về `0%` khi thành công (`effectiveChance = Math.min(100, baseChance + pityBonus)`). |
@@ -202,7 +202,7 @@
 - `[DONE]` **R1.2.5** Bổ sung test `i18n` vào `dataIntegrity.test.ts` (đảm bảo 100% key `en` và `vi` khớp nhau, không thiếu bản dịch).
 
 ### R1.3 — Chế độ màn chơi tiến về phía trước (`flightMode: 'corridor'`)
-> **ARCHIVED / KHÔNG CÒN LÀ HƯỚNG GAMEPLAY.** Các mục bên dưới ghi lịch sử thử nghiệm corridor. Hiện không mission nào dùng mode này; không tiếp tục sửa, bật lại hoặc lấy các mục corridor làm yêu cầu đang mở nếu người dùng chưa duyệt lại. Runtime/config corridor được giữ nguyên làm tư liệu, không phải roadmap hoạt động.
+> **ARCHIVED / CHỈ LÀ LỊCH SỬ.** Các mục bên dưới ghi lịch sử thử nghiệm corridor. Không mission nào dùng mode này. Theo quyết định R1.8.9, runtime/config và test chuyên biệt đã được gỡ khỏi source; giữ phần mô tả lịch sử này theo nguyên tắc append-only. Không khôi phục corridor nếu người dùng chưa duyệt lại.
 - `[DONE]` **R1.3.1** Mở rộng `flightMode: 'arena' | 'corridor'` trong `config/missions.ts` & `core/GameState.ts` (giữ `arena` cho màn tự do, thêm `corridor` kiểu bắn máy bay tiến thẳng về phía trước). *(Ba mission giữ arena; BLACK ACES được đánh dấu corridor. Runtime chọn mode theo mission; chuyển động corridor sẽ bật ở R1.3.2.)*
 - `[DONE]` **R1.3.2** Bộ điều khiển hành lang `X/Y` tiến theo trục `-Z`: lạng lách mượt, roll/boost né đạn, thanh tiến trình quãng đường `0% → 100%` tới Boss. *(Thêm giới hạn trục, vận tốc né và tiến độ; controller sẽ bật sau khi R1.3.3 chặn spawn/đòn đánh từ sau lưng.)*
 - `[DONE]` **R1.3.3** AI **`turnbackBehavior`** cho địch bay qua mặt: `despawn` | `u_turn_front` (vòng quay lại phía trước) | `flank_rear` (cảnh báo sau lưng + bắn rải rồi vọt lên lại), giới hạn số chiếc quay lại đồng thời để công bằng. *(BLACK ACES spawn wave trước mặt, cảnh báo wave, không có spawn/đòn đánh từ sau; địch phụ dư bị despawn. Phần `flank_rear` đã được thay bằng ràng buộc R1.3.7.)*
@@ -212,7 +212,7 @@
 - `[DONE]` **R1.3.7** Địch xuất hiện từng wave ở phía trước, giữ khoảng cách bắn giao tranh. Địch flank có thể vòng rộng nhưng phải quay lại phía trước; cảnh báo và giới hạn số địch áp sát đồng thời. Giữ encounter khiên escort/thủ lĩnh Black Aces hiện có ở wave cuối. *Làm rõ và thay thế phần “bắn rải phía sau” trong R1.3.3: địch không được spawn hoặc gây sát thương từ phía sau.* *(Giới hạn hai địch áp sát gần nhất; các địch còn lại giữ phía trước, wave cuối giữ linked escort/shield. Không có spawn hoặc gây sát thương từ sau.)*
 
 ### R1.4 — Chướng ngại vật trên không (`Obstacles`)
-> **ARCHIVED WITH R1.3.** `ObstacleSystem` hiện chỉ được tick trong corridor; vì không mission nào dùng corridor, đây không phải gameplay milestone đang chờ làm.
+> **ARCHIVED WITH R1.3.** ObstacleSystem từng chỉ chạy trong corridor và đã được gỡ ở R1.8.9; nội dung bên dưới chỉ là lịch sử, không phải gameplay milestone đang chờ làm.
 - `[DONE]` **R1.4.1** Xây `systems/ObstacleSystem.ts` với 3 loại: `indestructible` (trụ thép/vách đá/xác tàu), `destructible` (thiên thạch/mảnh vỡ/thùng nhiên liệu nổ dây chuyền → rớt loot), `hazard` (sét/luồng lửa báo trước). *(Tích hợp pillar, debris, fuel drum có chain reaction, hazard telegraph 1,2 giây, collision và loot scrap vào corridor.)*
 - `[DONE]` **R1.4.2** Ràng buộc công bằng: khe hở tối thiểu `>= 3×` sải cánh máy bay, spawn đủ xa (`>= 380–520 m`) để luôn né/phá kịp. *(Obstacle policy đặt spawn 480 m, clearance lớn nhất để vượt qua obstacle là 147 m so với yêu cầu 40,02 m cho aircraft wingspan 13,34 m; có invariant và test.)*
 
@@ -237,6 +237,7 @@
 
 ### Quy ước bản dịch (bổ sung R1.2)
 - Giữ nguyên tiếng Anh với tên chế độ/nhiệm vụ, tên độ khó và tên riêng trong game (ví dụ: `RAID`, `TIME TRIAL`, `ESCORT`, `BOUNTY`, `ROOKIE`, `RAIDER`, `ACE`, `BLACK ACES`, `DREADJAW`).
+- Giữ nguyên thuật ngữ chuyên ngành và nhãn sản phẩm đã được chọn bằng tiếng Anh, gồm `Credits`, `Settings`, `Shop`, `Forge`, `Three.js`, tên license và tên riêng; không dịch thành từ tiếng Việt nếu làm mất cách gọi chuẩn.
 - Dịch nhãn mô tả, mục tiêu, hướng dẫn và nội dung thông thường sang tiếng Việt theo đúng ngữ cảnh.
 
 ### Nhật ký bổ sung (Append-Only)
@@ -258,12 +259,13 @@
 ### R1.8 — Mobile Input, Loot Motion, Settings & Credits (đã chốt hướng)
 - `[DONE]` **R1.8.1** Sửa input touch đa điểm: mỗi pointer có trạng thái riêng, `pointerup/cancel/lostpointercapture` chỉ thả đúng nút và nhiều pointer cùng một action không làm phím nhả sớm. `typecheck` và 24/24 test pass; kiểm thử thiết bị mobile thực tế vẫn thuộc QA.2.
 - `[DONE]` **R1.8.2** Loot bật/nảy bằng impulse và gravity có damping, sau 1,05 giây mới vào pickup radius thì hút theo cubic Bezier; tái sử dụng vector điều khiển theo pickup, chuyển động dựa trên `dt`. `typecheck` và 25/25 test pass.
-- `[DONE]` **R1.8.3** Thêm panel Credits/About song ngữ: ghi dự án gốc được chia sẻ bởi @vib3coded, phát triển tiếp bởi tdangw, có link bài X và không tuyên bố license. `typecheck` và 25/25 test pass.
+- `[DONE]` **R1.8.3** Thêm panel Credits/About song ngữ: ghi nhận dự án gốc của @vib3coded và phát triển tiếp bởi tdangw, có link bài X và không tuyên bố license. `typecheck` và 25/25 test pass.
 - `[DONE]` **R1.8.4** Thêm Settings song ngữ, lưu lựa chọn: Master/Music/SFX/Ambience, ngôn ngữ, độ nhạy, chất lượng render (Low/Balanced/High) và giảm hiệu ứng; nối volume sliders vào AudioEngine buses. Music bus sẵn sàng nhưng BGM còn chờ M5.3. `typecheck`, 25/25 test, web build và offline build pass.
 - `[DONE]` **R1.8.5** Sửa lỗi BLACK ACES/corridor: đổi `{x,y,z}` từ `corridorSpawnPosition` thành `THREE.Vector3` trước khi gọi `spawnPlane`/`enemy`, tránh `pos.clone is not a function`. `typecheck`, 25/25 test và web build pass.
-- `[DONE]` **R1.8.6** Khôi phục riêng `BLACK ACES` về `flightMode: 'arena'` như bản gốc để giữ bay lượn tự do. Corridor implementation/config được lưu trữ, không phải phase tương lai đã lên lịch; chỉ xem xét lại nếu người dùng duyệt lại. Ba mission arena khác không đổi. Runtime legacy còn một bản khai báo mission riêng chưa được cập nhật; đã đồng bộ ở R1.8.8.
+- `[DONE]` **R1.8.6** Khôi phục riêng `BLACK ACES` về bay tự do như bản gốc. Corridor implementation/config đã được gỡ khỏi source ở R1.8.9; ba mission arena khác không đổi.
 - `[DONE]` **R1.8.7** Đồng bộ lại popup Settings/Credits theo khung UI game, gọn cho mobile, mỗi popup một nút X. Credits dùng nhãn Original Concept / Prototype và Build & Extensions; bổ sung Three.js MIT, Russo One SIL OFL 1.1 cùng modal toàn văn lấy từ notice đã đóng gói. Typecheck, 25/25 test, web/offline build pass.
 - `[DONE]` **R1.8.8** Đồng bộ BLACK ACES thành arena ở cả config và runtime legacy để khôi phục bay lượn tự do. Nút pursuit mobile nằm bên phải và chạm để bật/tắt; bật giữ trạng thái qua điều khiển joystick, tắt khi pause/blur. Nút PC cũng bật/tắt và giữ trạng thái qua các lượt khóa/hồi chiêu, vẫn cho phép tắt trong cooldown; bàn phím F vẫn giữ để pursuit. Thời lượng khóa và hồi chiêu tiếp tục theo độ khó trên mọi thiết bị. Typecheck, test và build đã xác minh.
+- `[VERIFIED]` **R1.8.9** Vì roadmap không có kế hoạch dùng corridor, gỡ nhánh corridor khỏi runtime/config/types/tests, cùng `CorridorFlight`, `ObstacleSystem` và các nhánh loot chỉ dành cho corridor. Giữ mục R1.3/R1.4/R1.6 cũ làm lịch sử append-only và ghi rõ trạng thái archived. Chuẩn hóa tiêu đề popup sang `CREDITS`; giữ nguyên thuật ngữ chuyên ngành, tên chế độ và tên riêng theo quy ước dịch. Gate pass: typecheck, 17/17 tests, web build và offline build.
 
 ### M3 bổ sung — Pilot Roster & Character Selection (đã chốt hướng)
 - `[TODO]` **M3.8** Cho chọn phi công ở Hangar và lưu lựa chọn; mỗi phi công có passive modifier riêng theo các nhóm Speed, Damage, HP và MP. Khai báo dữ liệu trong config để cân bằng mà không gắn chỉ số vào model.

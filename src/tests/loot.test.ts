@@ -15,13 +15,13 @@ describe('LootSystem', () => {
 
     expect(loot.spawn({ kind: 'gold', amount: 3 }, new THREE.Vector3(), 2)).toBe(true);
     const pickup = scene.children[0];
-    loot.tick(0.15, player, false, (reward) => collected.push(reward.kind));
+    loot.tick(0.15, player, (reward) => collected.push(reward.kind));
     expect(pickup.position.y).toBeGreaterThan(0);
 
-    for (let i = 0; i < 10; i++) loot.tick(0.1, player, false, (reward) => collected.push(reward.kind));
+    for (let i = 0; i < 10; i++) loot.tick(0.1, player, (reward) => collected.push(reward.kind));
     expect(Math.abs(pickup.position.z)).toBeGreaterThan(0.1);
 
-    loot.tick(0.6, player, false, (reward) => collected.push(reward.kind));
+    loot.tick(0.6, player, (reward) => collected.push(reward.kind));
     expect(collected).toEqual(['gold']);
     expect(scene.children).toHaveLength(0);
   });

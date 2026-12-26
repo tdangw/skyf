@@ -9,23 +9,13 @@
  * - Mọi chuyển đổi phase đều phát sự kiện `'state:changed'` để Audio/Input/UI đồng bộ reset input.
  */
 
-import type { FlightMode, GamePhase } from '../types/game';
+import type { GamePhase } from '../types/game';
 import { gameEvents } from './EventBus';
 
 export class GameStateManager {
   private currentPhase: GamePhase = 'title';
-  private currentFlightMode: FlightMode = 'arena';
-
   get phase(): GamePhase {
     return this.currentPhase;
-  }
-
-  get flightMode(): FlightMode {
-    return this.currentFlightMode;
-  }
-
-  setFlightMode(next: FlightMode): void {
-    this.currentFlightMode = next;
   }
 
   /**

@@ -10,7 +10,7 @@
  * - `parSec`: Metal Storm = 95, Gate Crash = 45, Sky Freight = 0 (dùng 70% hull), Black Aces = 66.
  */
 
-import type { DifficultyId, FlightMode } from '../types/game';
+import type { DifficultyId } from '../types/game';
 
 export interface ContractStepDef {
   title: string;
@@ -23,7 +23,6 @@ export interface MissionContractDef {
   legacyIndex: 0 | 1 | 2 | 3;
   name: string;
   kind: 'RAID' | 'TIME TRIAL' | 'ESCORT' | 'BOUNTY';
-  flightMode: FlightMode;
   color: string;
   brief: string;
   /** Thời gian chuẩn để đạt sao thứ 3 (0 nghĩa là dùng điều kiện riêng như hull >= 70%). */
@@ -37,7 +36,6 @@ export const MISSION_CONTRACTS: readonly MissionContractDef[] = [
     legacyIndex: 0,
     name: 'METAL STORM',
     kind: 'RAID',
-    flightMode: 'arena',
     color: '#ffb328',
     brief: 'Break the patrol, silence the flak and tear Dreadjaw apart.',
     parSec: 95,
@@ -53,7 +51,6 @@ export const MISSION_CONTRACTS: readonly MissionContractDef[] = [
     legacyIndex: 1,
     name: 'GATE CRASH',
     kind: 'TIME TRIAL',
-    flightMode: 'arena',
     color: '#4de6cc',
     brief: 'Fly through 12 gold gates. Each gate adds time. Boost on the straights.',
     parSec: 45,
@@ -68,7 +65,6 @@ export const MISSION_CONTRACTS: readonly MissionContractDef[] = [
     legacyIndex: 2,
     name: 'SKY FREIGHT',
     kind: 'ESCORT',
-    flightMode: 'arena',
     color: '#80d7ff',
     brief: 'Protect the blue freighter. Shoot the bombers marked with a red diamond.',
     parSec: 0,
@@ -83,7 +79,6 @@ export const MISSION_CONTRACTS: readonly MissionContractDef[] = [
     legacyIndex: 3,
     name: 'BLACK ACES',
     kind: 'BOUNTY',
-    flightMode: 'arena',
     color: '#ff7853',
     brief: 'Shoot the linked escorts to drop each ace’s shield, then hunt the leader.',
     parSec: 66,

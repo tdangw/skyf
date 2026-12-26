@@ -11,6 +11,7 @@
  *   `src/gameplay/`, `src/audio/` và `src/ui/`.
  */
 import { setLocale, t } from '../i18n';
+import { AudioEngine } from '../audio/AudioEngine';
 import { LootSystem } from '../systems/LootSystem';
 import { ObstacleSystem } from '../systems/ObstacleSystem';
 import { CORRIDOR_FLIGHT, corridorSpawnPosition, getCorridorProgress, isCorridorEnemyAhead, moveCorridorAxes, selectCorridorApproachers } from '../systems/CorridorFlight';
@@ -1010,7 +1011,7 @@ function forgeSounds(){
 
 const audioRand=seeded(451);
 const sound=(()=>{
-  let ac,master,output,motor,wind,prop,echoBus,shotTime=-1,lastGun=-1,lastDrive=-1;
+  let ac,audioEngine,motor,wind,prop,echoBus,shotTime=-1,lastGun=-1,lastDrive=-1;
   let runout=null,releaseAt=-1,lastTake=-1;
   const bank={},playing=new Set(),recent={};
   const gaps={ping:.067,zap:.069,burst:.069,pass:.166,alarm:.148,boom:.058};
@@ -1034,37 +1035,32 @@ const sound=(()=>{
     }catch{releaseWorker()}
   }
   function level(){
-    if(ac)master.gain.setTargetAtTime(muted||state==='paused'?0:.826,ac.currentTime,.016);
+    if(audioEngine){audioEngine.setMuted(muted);audioEngine.setPaused(state==='paused')}
   }
-  function loop(name,pan=0){
+  function loop(name,pan=0,bus='sfx'){
     const node=ac.createBufferSource(),gain=ac.createGain(),pos=ac.createStereoPanner();
     node.buffer=bank[name];node.loop=true;gain.gain.value=0;pos.pan.value=pan;
-    node.connect(gain);gain.connect(pos);pos.connect(output);node.start();
+    node.connect(gain);gain.connect(pos);pos.connect(audioEngine.bus(bus));node.start();
     return {rate:node.playbackRate,gain:gain.gain,pan:pos.pan};
   }
   function unlock(){
     if(!window.AudioContext)return;
     if(!ac){
       ac=new AudioContext();
-      output=ac.createGain();master=ac.createGain();master.gain.value=0;
-      const limit=ac.createDynamicsCompressor();
-      limit.threshold.value=-11.6;limit.knee.value=10;limit.ratio.value=7;
-      limit.attack.value=.0025;limit.release.value=.137;
-      const dc=ac.createBiquadFilter();dc.type='highpass';dc.frequency.value=33;dc.Q.value=.631;
-      output.connect(dc);dc.connect(limit);limit.connect(master);master.connect(ac.destination);
+      audioEngine=new AudioEngine(ac);
       echoBus=ac.createGain();echoBus.gain.value=.157;
       for(const [ms,pan] of [[.089,-.727],[.148,.72]]){
         const delay=ac.createDelay(.32),tail=ac.createGain(),filter=ac.createBiquadFilter(),pos=ac.createStereoPanner();
         delay.delayTime.value=ms;filter.type='lowpass';filter.frequency.value=1810;tail.gain.value=.286;
         pos.pan.value=pan;
-        echoBus.connect(delay);delay.connect(filter);filter.connect(pos);pos.connect(output);filter.connect(tail);tail.connect(delay);
+        echoBus.connect(delay);delay.connect(filter);filter.connect(pos);pos.connect(audioEngine.bus('sfx'));filter.connect(tail);tail.connect(delay);
       }
       releaseWorker();
       const {sr,samples}=built??forgeSounds();built=null;
       for(const [key,data] of Object.entries(samples)){
         bank[key]=ac.createBuffer(1,data.length,sr);bank[key].copyToChannel(data,0);
       }
-      motor=loop('engine',-.073);wind=loop('wind');prop=loop('prop',.109);
+      motor=loop('engine',-.073,'ambience');wind=loop('wind',0,'ambience');prop=loop('prop',.109,'ambience');
     }
     if(ac.state==='suspended')ac.resume().catch(()=>{});
     level();
@@ -1073,7 +1069,7 @@ const sound=(()=>{
     if(!ac||muted||state==='paused'||vol<.013||!bank[name]||playing.size>110)return;
     const source=ac.createBufferSource(),gain=ac.createGain(),pos=ac.createStereoPanner();
     source.buffer=bank[name];source.playbackRate.value=pitch;gain.gain.value=vol;pos.pan.value=clamp(pan,-1,1);
-    source.connect(gain);gain.connect(pos);pos.connect(output);
+    source.connect(gain);gain.connect(pos);pos.connect(audioEngine.bus('sfx'));
     if(echo)pos.connect(echoBus);
     playing.add(source);source.onended=()=>{playing.delete(source);source.disconnect();gain.disconnect();pos.disconnect()};
     source.start(ac.currentTime+delay);
@@ -1161,7 +1157,8 @@ const sound=(()=>{
     wind.pan.setTargetAtTime(.423*bank,t,.082);
     wind.gain.setTargetAtTime(on&&state==='battle'?(.031+v*v*.18+.039*Math.abs(bank))*underFire:0,t,.137);
   }
-  return {unlock,level,play,drive,fire,clear,preheat};
+  function setLevels(levels){if(audioEngine)audioEngine.setLevels(levels)}
+  return {unlock,level,play,drive,fire,clear,preheat,setLevels};
 })();
 
 const hangar=[

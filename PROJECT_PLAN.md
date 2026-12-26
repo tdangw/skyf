@@ -253,7 +253,7 @@
 
 ### R1.8 — Mobile Input, Loot Motion, Settings & Credits (đã chốt hướng)
 - `[DONE]` **R1.8.1** Sửa input touch đa điểm: mỗi pointer có trạng thái riêng, `pointerup/cancel/lostpointercapture` chỉ thả đúng nút và nhiều pointer cùng một action không làm phím nhả sớm. `typecheck` và 24/24 test pass; kiểm thử thiết bị mobile thực tế vẫn thuộc QA.2.
-- `[TODO]` **R1.8.2** Nâng loot motion: vật phẩm bật khỏi điểm rơi bằng impulse/bounce có giới hạn, sau đó hút về player theo đường cong mượt khi vào pickup radius; dùng chuyển động theo `dt` và giới hạn số hiệu ứng để giữ FPS ổn định.
+- `[DONE]` **R1.8.2** Loot bật/nảy bằng impulse và gravity có damping, sau 1,05 giây mới vào pickup radius thì hút theo cubic Bezier; tái sử dụng vector điều khiển theo pickup, chuyển động dựa trên `dt`. `typecheck` và 25/25 test pass.
 - `[TODO]` **R1.8.3** Thêm mục Credits/About: “Original project shared by @vib3coded; further development by tdangw.” Liên kết tới bài nguồn X; chỉ mô tả ghi công, không tuyên bố giấy phép khi chưa xác minh.
 - `[TODO]` **R1.8.4** Thêm menu Settings đầy đủ, lưu lựa chọn: Master/Music/SFX, ngôn ngữ, độ nhạy điều khiển, chất lượng hình ảnh/FPS và giảm hiệu ứng. Audio controls nối với các bus của `AudioEngine` sau khi M0.4.3 sẵn sàng.
 
@@ -271,4 +271,5 @@
 ### Nhật ký bổ sung (Append-Only)
 | 2026-12-26 | `R1.8 / M3.8 / ASSET` | `[TODO]` | Ghi nhận yêu cầu đã chốt: touch lock+fire đa điểm, loot bounce+curved magnet, Settings đầy đủ, Credits cho @vib3coded và tdangw, phi công có modifier riêng, Lyly là phi công nữ đầu tiên với asset fallback cho tới khi có ảnh. Nguồn: https://x.com/vib3coded/status/2134755055027061119; giấy phép chưa xác minh. |
 | 2026-12-26 | `R1.8.1` | `[DONE]` | Tách trạng thái mobile touch theo pointer; xử lý pointerup/cancel/lost capture idempotently và giữ key đến khi pointer cuối cùng của action được thả. `npm run typecheck` pass, `npm test -- --run` 24/24 pass. Chưa xác minh trên thiết bị vật lý. |
+| 2026-12-26 | `R1.8.2` | `[DONE]` | Thêm loot pop/bounce có gravity + damping, sau đó cubic Bezier curved magnet trong pickup radius; thêm regression test cho nảy, đường cong và thu đúng một lần. `npm run typecheck` pass, `npm test -- --run` 25/25 pass. |
 

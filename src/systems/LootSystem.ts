@@ -8,7 +8,7 @@
  * @failureModes Reward không hợp lệ hoặc vị trí không hữu hạn sẽ bị từ chối trước khi tạo mesh.
  * @pre Scene và namespace Three.js đã được khởi tạo.
  * @post Pickup hợp lệ có mesh 3D và reward bất biến cho tới khi được thu gom.
- * @expectedState Loot trên màn hình có thể thu bằng va chạm gần; chuyển động hút nam châm thuộc phase R1.5.2.
+ * @expectedState Loot bật khỏi điểm rơi, ổn định rồi bay theo quỹ đạo cong về player trong pickup radius.
  */
 import type * as THREE_NS from 'three';
 import { assertInvariant } from '../core/assert';
@@ -25,8 +25,17 @@ interface LootPickup {
   readonly group: THREE_NS.Group;
   readonly reward: LootReward;
   readonly phase: number;
-  baseY: number;
   readonly velocity: THREE_NS.Vector3;
+  readonly magnetStart: THREE_NS.Vector3;
+  readonly control1: THREE_NS.Vector3;
+  readonly control2: THREE_NS.Vector3;
+  readonly restY: number;
+  readonly curveSide: number;
+  curveX: number;
+  curveZ: number;
+  magnetized: boolean;
+  magnetProgress: number;
+  magnetDuration: number;
   age: number;
 }
 
@@ -67,7 +76,25 @@ export class LootSystem {
     group.position.copy(position);
     group.userData.reward = { ...reward };
     this.scene.add(group);
-    this.pickups.push({ group, reward: { ...reward }, phase: seed * 1.731, baseY: position.y, velocity: new this.THREE.Vector3(), age: 0 });
+    const phase = seed * 1.731;
+    const velocity = new this.THREE.Vector3(Math.sin(phase) * 7, 16 + (Math.abs(seed) % 3) * 1.2, Math.cos(phase) * 7);
+    this.pickups.push({
+      group,
+      reward: { ...reward },
+      phase,
+      velocity,
+      magnetStart: new this.THREE.Vector3(),
+      control1: new this.THREE.Vector3(),
+      control2: new this.THREE.Vector3(),
+      restY: position.y,
+      curveSide: Math.cos(phase) < 0 ? -1 : 1,
+      curveX: 0,
+      curveZ: 0,
+      magnetized: false,
+      magnetProgress: 0,
+      magnetDuration: 0,
+      age: 0,
+    });
     return true;
   }
 
@@ -77,19 +104,56 @@ export class LootSystem {
       const pickup = this.pickups[i];
       pickup.age += dt;
       pickup.group.rotation.y += dt * 1.2;
-      pickup.group.position.y = pickup.baseY + Math.sin(pickup.age * 2.4 + pickup.phase) * 1.4;
-      const toPlayer = playerPosition.clone().sub(pickup.group.position);
-      const distance = toPlayer.length();
-      if (corridor) pickup.group.position.z += Math.sign(playerPosition.z - pickup.group.position.z) * Math.min(12, Math.abs(playerPosition.z - pickup.group.position.z) * 0.025) * dt;
-      if (distance <= LOOT_PICKUP_RADIUS && distance > 1e-4) {
-        if (corridor) toPlayer.z *= 0.42;
-        pickup.velocity.addScaledVector(toPlayer.normalize(), (24 + Math.max(0, LOOT_PICKUP_RADIUS - distance) * 4.2) * dt);
-        pickup.velocity.clampLength(0, corridor ? 68 : 104);
-        pickup.baseY += pickup.velocity.y * dt;
+      if (pickup.magnetized) {
+        pickup.magnetProgress = Math.min(1, pickup.magnetProgress + dt / pickup.magnetDuration);
+        const t = pickup.magnetProgress;
+        const u = 1 - t;
+        const a = u * u * u;
+        const b = 3 * u * u * t;
+        const c = 3 * u * t * t;
+        const d = t * t * t;
+        pickup.control1.set(pickup.magnetStart.x + pickup.curveX, pickup.magnetStart.y + (corridor ? 12 : 8), pickup.magnetStart.z + pickup.curveZ);
+        pickup.control2.set(playerPosition.x + pickup.curveX * 0.22, playerPosition.y + 3, playerPosition.z + pickup.curveZ * 0.22);
+        pickup.group.position.set(
+          a * pickup.magnetStart.x + b * pickup.control1.x + c * pickup.control2.x + d * playerPosition.x,
+          a * pickup.magnetStart.y + b * pickup.control1.y + c * pickup.control2.y + d * playerPosition.y,
+          a * pickup.magnetStart.z + b * pickup.control1.z + c * pickup.control2.z + d * playerPosition.z,
+        );
+      } else if (pickup.age < 1.05) {
+        pickup.velocity.y -= 38 * dt;
+        pickup.group.position.addScaledVector(pickup.velocity, dt);
+        if (pickup.group.position.y < pickup.restY) {
+          pickup.group.position.y = pickup.restY;
+          if (pickup.velocity.y < -2) {
+            pickup.velocity.y *= -0.29;
+            pickup.velocity.x *= 0.48;
+            pickup.velocity.z *= 0.48;
+          } else {
+            pickup.velocity.set(0, 0, 0);
+          }
+        }
       } else {
-        pickup.velocity.multiplyScalar(Math.exp(-3.2 * dt));
+        pickup.velocity.set(0, 0, 0);
+        pickup.group.position.y = pickup.restY + Math.sin(pickup.age * 2.4 + pickup.phase) * 0.5;
+        if (corridor) {
+          const dz = playerPosition.z - pickup.group.position.z;
+          pickup.group.position.z += Math.sign(dz) * Math.min(12, Math.abs(dz) * 0.025) * dt;
+        }
+        const dx = playerPosition.x - pickup.group.position.x;
+        const dy = playerPosition.y - pickup.group.position.y;
+        const dz = playerPosition.z - pickup.group.position.z;
+        const distance = Math.hypot(dx, dy, dz);
+        if (distance <= LOOT_PICKUP_RADIUS && distance > 1e-4) {
+          pickup.magnetized = true;
+          pickup.magnetStart.copy(pickup.group.position);
+          const horizontal = Math.hypot(dx, dz) || 1;
+          const curve = (corridor ? 16 : 12) * pickup.curveSide;
+          pickup.curveX = (-dz / horizontal) * curve;
+          pickup.curveZ = (dx / horizontal) * curve;
+          pickup.magnetProgress = 0;
+          pickup.magnetDuration = Math.max(0.2, Math.min(0.62, distance / (corridor ? 88 : 112)));
+        }
       }
-      pickup.group.position.addScaledVector(pickup.velocity, dt);
       if (pickup.group.position.distanceToSquared(playerPosition) <= 8.5 ** 2) {
         onCollect({ ...pickup.reward });
         this.removeAt(i);

@@ -12,6 +12,7 @@
     "build": "tsc --noEmit && vite build",
     "build:pages": "vite build --base=/skyf/ --sourcemap=false",
     "build:offline": "tsc --noEmit && vite build --config vite.config.offline.ts",
+    "deploy": "npm run build && npx --yes firebase-tools deploy --only hosting",
     "preview": "vite preview"
   },
   "dependencies": {

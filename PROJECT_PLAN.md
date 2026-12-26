@@ -152,6 +152,7 @@
 - `[TODO]` **M5.2** Thay dần icon SVG / chân dung bằng **2D artwork vẽ tay** và model `.glb` nâng cấp qua `ModelRegistry` theo `ASSET_TRACKER.md`.
 - `[TODO]` **M5.3** Bổ sung **file âm thanh rời (BGM + SFX)** vào `public/assets/audio/` và kiểm tra hybrid fallback.
 - `[TODO]` **M5.4** Cấu hình **Firebase Hosting** (`.firebaserc`, GitHub Actions deploy tự động) và tùy chọn **Firebase Auth + Firestore Cloud Save** qua `CloudSyncAdapter`.
+- `[VERIFIED]` **M5.5** Cấu hình deploy thủ công Firebase Hosting qua `npm run deploy` (build + deploy) hoặc Firebase CLI; giữ GitHub commit/push riêng, không dùng GitHub Actions để deploy Firebase. *(Deploy tới `skyfire-metal` thành công; URL trả HTTP 200.)*
 
 ---
 
@@ -300,4 +301,6 @@
 | 2026-12-26 | `R1.8.7` | `[DONE]` | Làm lại popup Settings/Credits cho mobile theo style popup game; bỏ nút đóng dưới, giữ X trên; thêm role credits và mở full MIT/OFL notices trong modal. `typecheck`, 25/25 test, web/offline build pass. |
 | 2026-12-26 | `R1.8.9` | `[VERIFIED]` | Gỡ mode không còn trong roadmap khỏi runtime/config/types/tests, bỏ `CorridorFlight`/`ObstacleSystem` và các nhánh loot chỉ dùng cho mode đó; giữ các ghi chép trước đây làm lịch sử. Chuẩn hóa popup title thành `CREDITS`. Gate pass: typecheck, 17/17 test, web build và offline build. |
 | 2026-12-26 | `R1.8.10` | `[VERIFIED]` | Chuẩn hóa popup thắng về `MISSION COMPLETE!`, dùng `BLACK ACES WIPED OUT.` khi hoàn thành BLACK ACES, bỏ dòng loadout và ghi chú trùng stat; giới hạn title/card theo viewport và giữ nguyên responsive behavior các popup khác. Gate pass: typecheck, web build, offline build. |
+| 2026-12-26 | `M5.5` | `[BLOCKED]` | Thêm `npm run deploy` để build rồi deploy Firebase Hosting; cấu hình `.firebaserc` cục bộ trỏ tới `skyfire-metal` (bị `.gitignore` loại khỏi GitHub). `npm run build` pass. Firebase CLI chạy được qua `npx`, nhưng chưa có tài khoản được đăng nhập; cần `npx firebase-tools login` trước khi deploy. Giữ deploy Firebase độc lập với GitHub branch/push như yêu cầu. |
+| 2026-12-26 | `M5.5` | `[VERIFIED]` | Sau khi người dùng đăng nhập Firebase CLI, `npm run deploy` build thành công và deploy Hosting tới `skyfire-metal`; `https://skyfire-metal.web.app` trả HTTP 200. Bổ sung `.firebase/` vào `.gitignore` để loại cache CLI khỏi Git. |
 

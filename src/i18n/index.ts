@@ -133,9 +133,14 @@ function localizeDomText(node: Text): void {
 }
 
 export function translateText(value: string, locale: Locale): string {
-  return locale === 'vi'
-    ? sortedVietnameseCopy.reduce((text, [enText, viText]) => text.replaceAll(enText, viText), value)
-    : value;
+  if (locale === 'en') return value;
+  return sortedVietnameseCopy.reduce((text, [enText, viText]) => {
+    const escaped = enText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const leftBoundary = /^[A-Za-z0-9]/.test(enText) ? '(^|[^A-Za-z0-9])' : '()';
+    const rightBoundary = /[A-Za-z0-9]$/.test(enText) ? '(?=$|[^A-Za-z0-9])' : '';
+    const pattern = new RegExp(`${leftBoundary}(${escaped})${rightBoundary}`, 'g');
+    return text.replace(pattern, (_match, prefix: string, _phrase: string) => `${prefix}${viText}`);
+  }, value);
 }
 
 function localizeDom(root: ParentNode = document): void {

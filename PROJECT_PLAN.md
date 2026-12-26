@@ -214,7 +214,7 @@
 
 ### R1.5 — Vật phẩm rơi ra, Tự hút (`Magnet`) & Vật phẩm Buff trong trận
 - `[DONE]` **R1.5.1** Triển khai `systems/LootSystem.ts` + 3D `WorldPickup` (EXP, GOLD, HP, MP, SHARD, nguyên liệu, blueprint) hiển thị trong arena và sẵn sàng cho corridor. *(Địch rơi loot 3D; thu bằng va chạm, lưu EXP/GOLD/nguyên liệu/mảnh/blueprint vào Save v2; HP hồi giáp, MP giảm nhiệt. Nhánh chuyển động corridor đã có trong API; sẽ được nối vào flightMode ở R1.3.)*
-- `[TODO]` **R1.5.2** Cơ chế **Auto-Magnet**: bay vào bán kính `pickupRadius` → vật phẩm tự tăng tốc hút về máy bay + âm thanh `fx_pickup_loot` (riêng `corridor` trôi chậm theo trục `Z` và hút rộng `X/Y`).
+- `[DONE]` **R1.5.2** Cơ chế **Auto-Magnet**: bay vào bán kính `pickupRadius` → vật phẩm tự tăng tốc hút về máy bay + âm thanh `fx_pickup_loot` (riêng `corridor` trôi chậm theo trục `Z` và hút rộng `X/Y`). *(LootSystem tăng tốc pickup trong bán kính 42 m, có giới hạn tốc độ; corridor giảm tốc độ Z và ưu tiên hút X/Y. Âm thanh pickup dùng synth `latch` sẵn có qua ID `fx_pickup_loot`.)*
 - `[TODO]` **R1.5.3** Thêm **Combat Buff Pickups** tạm thời trong trận:
   - `buff_damage` (`+Damage` / Overcharge tạm thời, có thể cộng tầng tạm)
   - `buff_shield` (`Shield / Aegis` hấp thụ sát thương & bảo vệ độ bền trang bị)
@@ -237,4 +237,5 @@
 
 ### Nhật ký bổ sung (Append-Only)
 | 2026-12-26 | `R1.5.1` | `[DONE]` | Thêm `systems/LootSystem.ts`, pickup 3D rơi từ địch cho loại EXP/GOLD/HP/MP/SHARD/nguyên liệu/blueprint, thu bằng va chạm và lưu phần thưởng tiến trình vào Save v2. Gate pass: `typecheck`, 16/16 test, web build, offline build. Tích hợp corridor sẽ nối ở R1.3. |
+| 2026-12-26 | `R1.5.2` | `[DONE]` | Thêm Auto-Magnet bán kính 42 m với gia tốc và tốc độ tối đa; corridor có trôi Z chậm và ưu tiên lực hút X/Y. Pickup phát `fx_pickup_loot` bằng synth cục bộ. Gate pass: `typecheck`, 16/16 test, web build, offline build. |
 

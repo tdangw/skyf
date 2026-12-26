@@ -1071,6 +1071,7 @@ const sound=(()=>{
   }
   function play(name,vol=1,pan=0){
     if(!ac||muted||vol<.02)return;
+    if(name==='fx_pickup_loot')name='latch';
     if(gaps[name]){
       if(ac.currentTime-(recent[name]??-1)<gaps[name])return;
       recent[name]=ac.currentTime;
@@ -3214,6 +3215,7 @@ function reward(e){
   }
 }
 function collectLoot(reward){
+  sound.play('fx_pickup_loot',.78);
   if(reward.kind==='hp')player.hp=Math.min(player.kit.armor,player.hp+reward.amount);
   else if(reward.kind==='mp'){player.heat=Math.max(0,player.heat-reward.amount);player.jam=Math.max(0,player.jam-.55)}
   else onLootCollected?.(reward);

@@ -14,6 +14,7 @@ import type * as THREE_NS from 'three';
 import { assertInvariant } from '../core/assert';
 
 export type LootKind = 'exp' | 'gold' | 'hp' | 'mp' | 'shard' | 'material' | 'blueprint';
+export const LOOT_PICKUP_RADIUS = 42;
 export interface LootReward {
   kind: LootKind;
   amount: number;
@@ -24,7 +25,8 @@ interface LootPickup {
   readonly group: THREE_NS.Group;
   readonly reward: LootReward;
   readonly phase: number;
-  readonly baseY: number;
+  baseY: number;
+  readonly velocity: THREE_NS.Vector3;
   age: number;
 }
 
@@ -62,7 +64,7 @@ export class LootSystem {
     group.position.copy(position);
     group.userData.reward = { ...reward };
     this.scene.add(group);
-    this.pickups.push({ group, reward: { ...reward }, phase: seed * 1.731, baseY: position.y, age: 0 });
+    this.pickups.push({ group, reward: { ...reward }, phase: seed * 1.731, baseY: position.y, velocity: new this.THREE.Vector3(), age: 0 });
     return true;
   }
 
@@ -73,7 +75,18 @@ export class LootSystem {
       pickup.age += dt;
       pickup.group.rotation.y += dt * 1.2;
       pickup.group.position.y = pickup.baseY + Math.sin(pickup.age * 2.4 + pickup.phase) * 1.4;
-      if (corridor) pickup.group.position.z += Math.min(18, Math.abs(playerPosition.z - pickup.group.position.z) * 0.035) * dt;
+      const toPlayer = playerPosition.clone().sub(pickup.group.position);
+      const distance = toPlayer.length();
+      if (corridor) pickup.group.position.z += Math.sign(playerPosition.z - pickup.group.position.z) * Math.min(12, Math.abs(playerPosition.z - pickup.group.position.z) * 0.025) * dt;
+      if (distance <= LOOT_PICKUP_RADIUS && distance > 1e-4) {
+        if (corridor) toPlayer.z *= 0.42;
+        pickup.velocity.addScaledVector(toPlayer.normalize(), (24 + Math.max(0, LOOT_PICKUP_RADIUS - distance) * 4.2) * dt);
+        pickup.velocity.clampLength(0, corridor ? 68 : 104);
+        pickup.baseY += pickup.velocity.y * dt;
+      } else {
+        pickup.velocity.multiplyScalar(Math.exp(-3.2 * dt));
+      }
+      pickup.group.position.addScaledVector(pickup.velocity, dt);
       if (pickup.group.position.distanceToSquared(playerPosition) <= 8.5 ** 2) {
         onCollect({ ...pickup.reward });
         this.removeAt(i);

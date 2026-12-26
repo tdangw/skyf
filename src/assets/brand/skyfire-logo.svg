@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 560" role="img" aria-labelledby="title desc">
+  <title id="title">SKYFIRE</title>
+  <desc id="desc">A steel flight insignia with an ember core and cyan plasma wings.</desc>
+  <defs>
+    <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#55586b"/><stop offset=".48" stop-color="#25283a"/><stop offset="1" stop-color="#11131f"/></linearGradient>
+    <linearGradient id="ember" x2="0" y2="1"><stop stop-color="#ffd36b"/><stop offset=".44" stop-color="#ff7837"/><stop offset="1" stop-color="#c63022"/></linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <g transform="translate(20 34)">
+    <path d="M34 244 123 72 253 26 350 104 350 355 253 433 123 387Z" fill="url(#steel)" stroke="#10121d" stroke-width="18"/>
+    <path d="M40 244 129 81 244 42 326 108 326 350 244 416 129 377Z" fill="none" stroke="#58f2d1" stroke-width="8" filter="url(#glow)"/>
+    <path d="M89 244 155 125 231 98 291 144 291 314 231 362 155 335Z" fill="#171a27" stroke="#f5e5c5" stroke-width="5"/>
+    <path d="M211 139 180 224 222 224 192 348 263 232 221 232 248 139Z" fill="url(#ember)" stroke="#ffb252" stroke-width="5"/>
+    <path d="M18 218 122 179 81 226 122 262 18 270Z" fill="#58f2d1"/>
+    <path d="M319 218 391 188 362 225 391 260 319 270Z" fill="#58f2d1"/>
+    <path d="M69 224 145 201 120 224 145 247 69 236Z" fill="#ff7837"/>
+  </g>
+  <g transform="translate(435 35)">
+    <path d="M4 77H932" stroke="#58f2d1" stroke-width="5" opacity=".8"/>
+    <text x="0" y="310" fill="#f5e5c5" font-family="Russo One, Impact, sans-serif" font-size="224" letter-spacing="5" stroke="#10121d" stroke-width="14" paint-order="stroke">SKYFIRE</text>
+    <path d="M8 355H932" stroke="#ff7837" stroke-width="10"/>
+    <path d="M8 380H382" stroke="#58f2d1" stroke-width="5"/>
+    <text x="12" y="473" fill="#b9c0cd" font-family="Russo One, Impact, sans-serif" font-size="67" letter-spacing="22">METAL STORM</text>
+    <text x="850" y="465" fill="#58f2d1" font-family="sans-serif" font-size="30" letter-spacing="5">FLIGHT DIVISION // 01</text>
+  </g>
+</svg>

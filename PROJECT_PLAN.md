@@ -176,6 +176,7 @@
 | 2026-12-26 | `M0.4.2 / M0.4.2b` | `[VERIFIED]` | Tạo `core/GameState.ts`, `engine/Renderer.ts`, `engine/GameLoop.ts`, `src/vite-env.d.ts`, `src/runtime/legacyEngine.js` (`289 KB`) + `legacyEngine.d.ts`, nối vào `src/main.ts`. Game đã chạy full giao diện 3D gốc (Hangar + Orc + Dreadjaw + 4 Mission + Audio + HUD). Gate pass: `typecheck=0`, `vitest=14/14 passed`, `build=0` (`dist/` 1.27s, chunk `three` riêng), `offline=0` (`dist-offline/index.html` `1,278.08 kB`, 1.36s). |
 | 2026-12-26 | `R1-PLAN` | `[DONE]` | Phân tích & bổ sung yêu cầu mới (append-only): đổi tên/phong cách (Skyfire...), chế độ `corridor` tiến thẳng tới Boss + địch bay qua mặt quay ngược tấn công, chướng ngại vật (thiên thạch/mảnh vỡ/thùng nổ), vật phẩm rơi + tự hút + Buff tạm thời (`+Damage`, `Shield`, `Wingman Drone`), đa ngôn ngữ `vi/en` (`src/i18n/`). Đã kiểm tra thực tế `RussoOne-Regular.ttf` **thiếu 13 ký tự tiếng Việt** (`ơ, ư, Ơ, Ư, ả, ạ, ế, ệ, ộ, ở, ử, ữ, ỹ`) → cần bổ sung font tiếng Việt local. Chờ người dùng chốt 4 câu hỏi trước khi bắt tay code R1/M1. |
 | 2026-12-27 | `R1.1` | `[DONE]` | Đã chốt SKYFIRE; giữ dieselpunk ấm và bổ sung cyberpunk/neon cyan. Cập nhật logo canvas, title/metadata, package description và điểm nhấn HUD. Không thêm asset file ở phase này nên ASSET_TRACKER không đổi. |
+| 2026-12-27 | `R1.1-REVISION` | `[DONE]` | Theo góp ý, thay wordmark cũ bằng biểu trưng vector SKYFIRE riêng (thép tối, lõi lửa, cánh cyan plasma), thêm favicon SVG, thiết kế lại launcher/nút và đồng bộ ASSET_TRACKER + assetManifest. Build web/offline pass; favicon được nhúng data URI để bản offline vẫn một file. |
 
 ---
 
@@ -183,8 +184,9 @@
 
 ### R1.1 — Đổi tên & Khác biệt hóa Phong cách (`Rebrand & Visual Identity`)
 - `[DONE]` **R1.1.1** Chốt tên thương hiệu mới (đề xuất: **SKYFIRE** / **SKYFORGE** / **CLOUDFIRE** / **ASHEN WINGS** / **FLARESTORM**).
-- `[DONE]` **R1.1.2** Chốt bảng màu & phong cách khác biệt so với *Sky Raiders* (palette, logo canvas mới, khung HUD riêng, đề-can máy bay).
+- `[DONE]` **R1.1.2** Chốt bảng màu & phong cách khác biệt so với *Sky Raiders* (palette, logo canvas mới, khung HUD riêng, đề-can máy bay). *(Biểu trưng SVG riêng; launcher/nút thép tối, cam lửa, cyan plasma.)*
 - `[DONE]` **R1.1.3** Cập nhật title, metadata, `package.json` description, logo và `ASSET_TRACKER.md`.
+- `[DONE]` **R1.1.4** Tạo icon ứng dụng SKYFIRE dạng SVG và nhúng favicon tương thích cả web lẫn bản offline single-file.
 
 ### R1.2 — Đa ngôn ngữ Tiếng Việt / Tiếng Anh (`src/i18n/`)
 - `[VERIFIED]` **R1.2.1** Kiểm tra glyph tiếng Việt trong `src/assets/fonts/RussoOne-Regular.ttf` → **thiếu 13 ký tự** (`ơ, ư, Ơ, Ư, ả, ạ, ế, ệ, ộ, ở, ử, ữ, ỹ`).

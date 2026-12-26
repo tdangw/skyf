@@ -299,6 +299,18 @@ h1{font-size:2.93em;transform:skew(-9deg);font-weight:400;margin:.081em 0 .152em
 #changeMission{margin:1.1em auto 0;display:block;color:var(--paper);background:var(--dark);padding:.68em 2.89em;transform:skew(-8deg)}
 #changeMission:hover{color:var(--gold)}
 #changeMission:not([hidden])+#hangar{padding-top:1.03em}
+
+/* SKYFIRE flight-deck skin: enamel ember controls, machined steel, plasma edge lights. */
+#start{color:#191a26;background:linear-gradient(155deg,#ffd273 0%,#ff8b3f 48%,#df4829 100%);border:.16em solid #171724;box-shadow:.13em .2em #090b14,inset 0 .1em #ffe7a4,inset 0 -.12em #a8291c;}
+#start:hover{background:linear-gradient(155deg,#ffe39a 0%,#ff984b 48%,#ef5730 100%);box-shadow:0 0 1.25em #ff78378c,.13em .2em #090b14,inset 0 .1em #fff0bf;}
+#start:before{border-color:var(--plasma);filter:drop-shadow(0 0 .2em #58f2d1);}
+#brief{position:relative;color:#e9e6df;background:linear-gradient(135deg,#333849,#171a27 68%);border:.13em solid #596174;border-left:.32em solid var(--plasma);box-shadow:.15em .19em #090b14,0 0 .75em #58f2d13d;}
+#brief b{color:var(--plasma)}
+#brief i{background:var(--ember);color:#171724}
+#brief:hover{color:#fff1d1;border-color:#58f2d1;box-shadow:.15em .19em #090b14,0 0 1.1em #58f2d18c;}
+#select #model{border-top:.13em solid #687083;box-shadow:.1em .22em #090b14,0 0 .7em #58f2d128;}
+.tool,.sq{background:linear-gradient(150deg,#ffe1a0,#ff9b4b);border-color:#171724;box-shadow:.12em .18em #090b14,inset 0 .1em #fff2c8;}
+.tool:hover,.sq:hover{background:linear-gradient(150deg,#fff0c5,#ffab58);box-shadow:.12em .18em #090b14,0 0 .7em #58f2d180;}
 @media(max-aspect-ratio:1/1){
  #board{font-size:min(2.63vw,1.45vh);width:34em}
  #missions{grid-template-columns:repeat(2,1fr);gap:.8em}

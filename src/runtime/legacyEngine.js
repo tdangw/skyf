@@ -6024,7 +6024,7 @@ function run(ms){
   requestAnimationFrame(run);
 }
 sound.preheat();
-resize();logo();makeCover();input();arena.visible=false;overlayState();
+resize();makeCover();input();arena.visible=false;overlayState();
 requestAnimationFrame(run);
 
 }

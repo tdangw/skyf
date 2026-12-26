@@ -17,6 +17,7 @@ import brandLogoUrl from './assets/brand/skyfire-logo.svg?url';
 import brandIconSvg from './assets/brand/skyfire-icon.svg?raw';
 import { mountSkyRaidersRuntime } from './runtime/legacyEngine.js';
 import { loadSaveData, persistSaveData } from './core/SaveManager';
+import type { LootReward } from './systems/LootSystem';
 
 const save = loadSaveData();
 const brandIconUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(brandIconSvg)}`;
@@ -31,6 +32,16 @@ void mountSkyRaidersRuntime({
   locale: save.locale,
   onLocaleChange: (locale) => {
     save.locale = locale;
+    persistSaveData(save);
+  },
+  onLootCollected: (reward: LootReward) => {
+    save.profile.materials ??= {};
+    save.profile.blueprints ??= [];
+    if (reward.kind === 'exp') save.profile.exp += reward.amount;
+    else if (reward.kind === 'gold') save.profile.gold += reward.amount;
+    else if (reward.kind === 'shard') save.profile.materials.crystalShard = (save.profile.materials.crystalShard ?? 0) + reward.amount;
+    else if (reward.kind === 'material' && reward.id) save.profile.materials[reward.id] = (save.profile.materials[reward.id] ?? 0) + reward.amount;
+    else if (reward.kind === 'blueprint' && reward.id && !save.profile.blueprints.includes(reward.id)) save.profile.blueprints.push(reward.id);
     persistSaveData(save);
   },
 }).catch((error: unknown) => {

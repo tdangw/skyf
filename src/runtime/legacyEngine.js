@@ -11,8 +11,9 @@
  *   `src/gameplay/`, `src/audio/` và `src/ui/`.
  */
 import { setLocale, t } from '../i18n';
+import { LootSystem } from '../systems/LootSystem';
 
-export async function mountSkyRaidersRuntime({ THREE, cloudTextureUrl, locale: initialLocale, onLocaleChange }) {
+export async function mountSkyRaidersRuntime({ THREE, cloudTextureUrl, locale: initialLocale, onLocaleChange, onLootCollected }) {
 await document.fonts.load('32px Russo');
 'use strict';
 let locale=initialLocale;
@@ -53,6 +54,7 @@ renderer.autoClear=true;
 const scene=new T.Scene(), camera=new T.PerspectiveCamera(62,1,.32,4700);
 const arena=new T.Group(), poster=new T.Group();
 scene.add(arena,poster);
+const lootSystem=new LootSystem(T,arena);
 const screenSize={value:new T.Vector2(1,1)}, clockUniform={value:0}, inkScale={value:1};
 const climate={value:new T.Vector4()},flashDir={value:new T.Vector3(-.52,.16,-1)};
 const ink=0x201a25, steel=0x47404b, snow=0xffebbf, coral=0xf3411c;
@@ -3137,6 +3139,7 @@ function nextStage(id){
   }
 }
 function detachBattle(){
+  lootSystem.clear();
   clearMissionProps();
   for(const part of looseParts)arena.remove(part.g);
   looseParts.length=0;restoreStructures();
@@ -3195,10 +3198,27 @@ function reward(e){
   score+=val;
   caption('+'+val,gold,1);
   if(e.type!=='mine'){
+    const roll=rand();
+    const pickup=roll<.03
+      ?{kind:'blueprint',amount:1,id:'blueprint_'+e.type}
+      :roll<.13?{kind:'shard',amount:1}
+      :roll<.23?{kind:'hp',amount:24}
+      :roll<.33?{kind:'mp',amount:30}
+      :roll<.73?{kind:'material',amount:1,id:['scrap','aluminum','carbon','brassCoil','servoKit'][Math.floor(rand()*5)]}
+      :roll<.88?{kind:'gold',amount:Math.round(12+rand()*22)}
+      :{kind:'exp',amount:Math.round(8+rand()*14)};
+    lootSystem.spawn(pickup,e.p,uid);
     if(!player.recover)player.hp=Math.min(player.kit.armor,player.hp+([10,5,2][level])+(e.obj?0:2));
     if(e.leader){score+=1300;caption('+1300',gold,1)}
     caption(({fighter:'KRAKK!',engine:'BOOM!',core:'KA-BOOM!',turret:'WHAM!'})[e.type],creamUI,-1);
   }
+}
+function collectLoot(reward){
+  if(reward.kind==='hp')player.hp=Math.min(player.kit.armor,player.hp+reward.amount);
+  else if(reward.kind==='mp'){player.heat=Math.max(0,player.heat-reward.amount);player.jam=Math.max(0,player.jam-.55)}
+  else onLootCollected?.(reward);
+  const label=reward.kind==='material'?reward.id.toUpperCase():reward.kind.toUpperCase();
+  info('+'+reward.amount+' '+label,1.15);
 }
 function wound(e,hit,where,explosive=false){
   if(!e||e.health<=0)return;
@@ -3452,6 +3472,7 @@ function battleStep(dt){
   clock+=dt;stageAge+=dt;
   chainLife=Math.max(0,chainLife-dt);
   quake=Math.max(0,quake-dt);redTime=Math.max(0,redTime-dt);callTime=Math.max(0,callTime-dt);impactTime=Math.max(0,impactTime-dt);
+  lootSystem.tick(dt,player.p,mode==='corridor',collectLoot);
   ageEffects(dt);
   if(cinema>0){finaleTick(dt);return}
   if(cleanup&&op){clearLeg(dt);return}

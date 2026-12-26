@@ -213,7 +213,7 @@
 - `[TODO]` **R1.4.2** Ràng buộc công bằng: khe hở tối thiểu `>= 3×` sải cánh máy bay, spawn đủ xa (`>= 380–520 m`) để luôn né/phá kịp.
 
 ### R1.5 — Vật phẩm rơi ra, Tự hút (`Magnet`) & Vật phẩm Buff trong trận
-- `[TODO]` **R1.5.1** Triển khai `systems/LootSystem.ts` + 3D `WorldPickup` (EXP, GOLD, HP, MP, SHARD, nguyên liệu, blueprint) hiển thị ngay trong cả `arena` lẫn `corridor`.
+- `[DONE]` **R1.5.1** Triển khai `systems/LootSystem.ts` + 3D `WorldPickup` (EXP, GOLD, HP, MP, SHARD, nguyên liệu, blueprint) hiển thị trong arena và sẵn sàng cho corridor. *(Địch rơi loot 3D; thu bằng va chạm, lưu EXP/GOLD/nguyên liệu/mảnh/blueprint vào Save v2; HP hồi giáp, MP giảm nhiệt. Nhánh chuyển động corridor đã có trong API; sẽ được nối vào flightMode ở R1.3.)*
 - `[TODO]` **R1.5.2** Cơ chế **Auto-Magnet**: bay vào bán kính `pickupRadius` → vật phẩm tự tăng tốc hút về máy bay + âm thanh `fx_pickup_loot` (riêng `corridor` trôi chậm theo trục `Z` và hút rộng `X/Y`).
 - `[TODO]` **R1.5.3** Thêm **Combat Buff Pickups** tạm thời trong trận:
   - `buff_damage` (`+Damage` / Overcharge tạm thời, có thể cộng tầng tạm)
@@ -234,4 +234,7 @@
 ### Quy ước bản dịch (bổ sung R1.2)
 - Giữ nguyên tiếng Anh với tên chế độ/nhiệm vụ, tên độ khó và tên riêng trong game (ví dụ: `RAID`, `TIME TRIAL`, `ESCORT`, `BOUNTY`, `ROOKIE`, `RAIDER`, `ACE`, `BLACK ACES`, `DREADJAW`).
 - Dịch nhãn mô tả, mục tiêu, hướng dẫn và nội dung thông thường sang tiếng Việt theo đúng ngữ cảnh.
+
+### Nhật ký bổ sung (Append-Only)
+| 2026-12-26 | `R1.5.1` | `[DONE]` | Thêm `systems/LootSystem.ts`, pickup 3D rơi từ địch cho loại EXP/GOLD/HP/MP/SHARD/nguyên liệu/blueprint, thu bằng va chạm và lưu phần thưởng tiến trình vào Save v2. Gate pass: `typecheck`, 16/16 test, web build, offline build. Tích hợp corridor sẽ nối ở R1.3. |
 

@@ -84,9 +84,10 @@ h1{margin:.081em 0 .152em}
  #select{right:50%;translate:50% 0;bottom:14.7%;font-size:min(2.81vw,1.71vh)}
  #help{height:11%;font-size:min(2.05vw,1.39vh);flex-wrap:wrap;align-content:center;gap:1.147em 1.716em;padding:0 4.56%}
  #card{font-size:min(2.75vw,2.116vh)}
- #heading{font-size:clamp(.85rem,3.6vw,.95rem)}
+ #heading{font-size:clamp(.75rem,3vw,.85rem);white-space:nowrap}
  #localeToggle{top:calc(1.83vh + 3.5em);bottom:auto;left:2.3vw}
 }
+@media(max-width:800px){#heading{font-size:clamp(.75rem,2.4vw,.95rem);white-space:nowrap}}
 @media(pointer:coarse){#help{font-size:clamp(11px,1.385vw,15px)}#help span{display:none}#help #touchTip{display:flex}#help kbd,.action .key{display:none}.action{padding:.37em 1em}}
 @media(pointer:fine),(pointer:none){#help #touchTip{display:none}}
 #rangeButton{width:auto;padding:0 .9em;background:var(--gold);gap:.54em}

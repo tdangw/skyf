@@ -74,7 +74,7 @@ const vietnameseCopy: Readonly<Record<string, string>> = {
   'TAKE CONTROL': 'GIÀNH QUYỀN ĐIỀU KHIỂN', 'FLARES  /  SWITCH TO GUNS': 'MỒI BẪY NHIỆT  /  ĐỔI SANG SÚNG',
   'WAVE ': 'ĐỢT ', ' INBOUND': ' ĐANG TỚI', 'GATE  /  ': 'CỔNG  /  ',
   'FIRE RATE': 'TỐC ĐỘ BẮN', 'DAMAGE': 'SÁT THƯƠNG',
-  'AUTO SKY': 'BẦU TRỜI TỰ ĐỘNG', 'SUNSET': 'HOÀNG HÔN', 'STORM': 'BÃO', 'NIGHT': 'ĐÊM', 'DAY': 'NGÀY',
+  'AUTO SKY': 'BẦU TRỜI TỰ ĐỘNG', 'SUNSET': 'HOÀNG HÔN', 'NIGHT': 'ĐÊM', 'DAY': 'NGÀY',
   'SWARM  /  ': 'BẦY TÊN LỬA  /  ', 'RAID COMPLETE': 'HOÀN THÀNH ĐỘT KÍCH', 'COURSE CLEAR': 'VƯỢT QUA ĐƯỜNG BAY',
   'CARGO SAFE': 'TÀU HÀNG AN TOÀN', 'ACES DOWN': 'ĐÃ HẠ CÁC ÁT CHỦ BÀI', 'No planes left': 'Không còn máy bay',
   'SECTOR': 'KHU VỰC', 'CLEAR': 'ĐÃ DỌN SẠCH', 'UPGRADE': 'NÂNG CẤP',

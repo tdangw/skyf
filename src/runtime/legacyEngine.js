@@ -5487,7 +5487,7 @@ function recordFlight(win){
     time:win?Math.min(time,r.time||Infinity):r.time};
   records[recordId()]=next;medals=totalMedals();
   const unlock=kits.filter(k=>k.cost>before&&k.cost<=medals).map(k=>k.name);
-  reportCard={bits,earned,unlock,time,best:next.best,high:score>r.best};
+  reportCard={bits,earned,unlock,time,best:next.best};
   writeLog();
 }
 function renderReport(paused){
@@ -5496,15 +5496,13 @@ function renderReport(paused){
   $('eyebrow').textContent=contracts[op].name+'   /   '+rules.name+'   /   '+hangar[picked].name.toUpperCase();
   if(paused)return;
   const r=reportCard;
-  $('heading').textContent=state==='win'?['RAID COMPLETE','COURSE CLEAR','CARGO SAFE','ACES DOWN'][op]:
+  $('heading').textContent=state==='win'?'MISSION COMPLETE!':
     sortie.failed?'MISSION FAILED':'SHOT DOWN';
-  const victory=['Dreadjaw is down. Brass Bay is clear.','All 12 gates cleared.','','All three squad leaders eliminated.'];
+  const victory=['Dreadjaw is down. Brass Bay is clear.','All 12 gates cleared.','','BLACK ACES WIPED OUT.'];
   if(op===2)victory[op]='Freighter docked with '+Math.floor(100*sortie.cargo.hp/sortie.cargo.max)+'% hull.';
-  const loadout=[upgrades[0][player.load.gun]?.name,upgrades[1][player.load.ammo]?.name,kitId?kits[kitId].name:null].filter(Boolean);
   $('tip').textContent=state==='win'?victory[op]:sortie.failed||player.cause||'No planes left';
-  if(loadout.length)$('tip').textContent+='\n'+loadout.join(' + ');
-  const note=r.unlock.length?'KIT UNLOCKED  /  '+r.unlock.join(' + '):r.earned?'+'+r.earned+' NEW  /  '+medals+' OF 36 STARS':r.high?'NEW HIGH SCORE':'BEST  /  '+r.best;
-  $('commendations').innerHTML='<div>'+goals().map((label,i)=>'<span>'+medalArt(!!(r.bits&(1<<i)))+label+'</span>').join('')+'</div><b>'+note+(!persistent?'  /  SESSION ONLY':'')+'</b>';
+  const note=r.unlock.length?'KIT UNLOCKED  /  '+r.unlock.join(' + '):r.earned?'+'+r.earned+' NEW  /  '+medals+' OF 36 STARS':'';
+  $('commendations').innerHTML='<div>'+goals().map((label,i)=>'<span>'+medalArt(!!(r.bits&(1<<i)))+label+'</span>').join('')+'</div>'+(note?'<b>'+note+'</b>':'');
 }
 // Hand-drawn mission patches. The silhouettes match each objective in flight.
 function patchArt(i){

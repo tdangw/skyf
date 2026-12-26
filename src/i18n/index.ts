@@ -76,7 +76,7 @@ const vietnameseCopy: Readonly<Record<string, string>> = {
   'FIRE RATE': 'TỐC ĐỘ BẮN', 'DAMAGE': 'SÁT THƯƠNG',
   'AUTO SKY': 'BẦU TRỜI TỰ ĐỘNG', 'SUNSET': 'HOÀNG HÔN', 'NIGHT': 'ĐÊM', 'DAY': 'NGÀY',
   'SWARM  /  ': 'BẦY TÊN LỬA  /  ', 'RAID COMPLETE': 'HOÀN THÀNH ĐỘT KÍCH', 'COURSE CLEAR': 'VƯỢT QUA ĐƯỜNG BAY',
-  'CARGO SAFE': 'TÀU HÀNG AN TOÀN', 'ACES DOWN': 'ĐÃ HẠ CÁC ÁT CHỦ BÀI', 'No planes left': 'Không còn máy bay',
+  'CARGO SAFE': 'TÀU HÀNG AN TOÀN', 'BLACK ACES WIPED OUT.': 'BLACK ACES ĐÃ BỊ QUÉT SẠCH.', 'No planes left': 'Không còn máy bay',
   'SECTOR': 'KHU VỰC', 'CLEAR': 'ĐÃ DỌN SẠCH', 'UPGRADE': 'NÂNG CẤP',
   'BREAK THE PATROL': 'ĐÁNH TAN TUẦN TRA', 'Clear all three patrol waves': 'Dọn sạch cả ba đợt tuần tra',
   'SILENCE THE FLAK': 'PHÁ Ổ PHÒNG KHÔNG', 'Knock out three gun batteries': 'Phá hủy ba ổ súng phòng không',

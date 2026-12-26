@@ -28,6 +28,13 @@ function applyLocale(){
   $('localeToggle').textContent=locale==='vi'?'VI | EN':'EN | VI';
   $('localeToggle').setAttribute('aria-label',tr('languageToggleLabel'));
   $('touchPause').setAttribute('aria-label',tr('paused'));
+  $('creditsButton').setAttribute('aria-label',tr('credits'));
+  $('creditsHeading').textContent=tr('creditsTitle');
+  $('creditOrigin').textContent=tr('creditOrigin');
+  $('creditDevelopment').textContent=tr('creditDevelopment');
+  $('creditSourceLink').textContent=tr('viewSourcePost');
+  $('creditsClose').setAttribute('aria-label',tr('close'));
+  $('creditsDone').textContent=tr('close');
 }
 const T = THREE, PI = Math.PI, TAU = PI * 2;
 const V = (x=0,y=0,z=0) => new T.Vector3(x,y,z);
@@ -6060,7 +6067,8 @@ function duration(t){return Math.floor(t/60)+':'+('0'+Math.floor(t%60)).slice(-2
 function overlayState(){
   const title=state==='title',res=state==='win'||state==='lost',pause=state==='paused',fly=state==='battle'||state==='launch';
   if(title&&!$('operations').hidden)return;
-  $('bench').hidden=!bench;$('rangeButton').hidden=!title;$('localeToggle').hidden=!title&&!pause;
+  $('bench').hidden=!bench;$('rangeButton').hidden=!title;$('creditsButton').hidden=!title;$('localeToggle').hidden=!title&&!pause;
+  if(!title)$('credits').hidden=true;
   $('lobby').hidden=!title;$('tools').hidden=fly;$('help').hidden=!title&&!pause;
   $('veil').hidden=!res&&!pause;$('handling').hidden=!pause;
   $('fire').disabled=!title;$('firelabel').textContent=title?(locale==='vi'?'Bắn thử':'Test fire'):tr('fire');
@@ -6099,7 +6107,12 @@ function mute(){
   muted=!muted;sound.unlock();sound.level();$('sound').setAttribute('aria-pressed',String(muted));
   $('sound').setAttribute('aria-label',muted?'Enable sound':'Mute');
 }
+function closeCredits(){
+  $('credits').hidden=true;
+  $('creditsButton').focus();
+}
 function command(code){
+  if(!$('credits').hidden&&code==='Escape'){closeCredits();return}
   if(state==='title'&&code==='KeyB'){showBoard(true);return}
   if(code==='KeyM'){mute();return}
   if(bench){benchKey(code);return}
@@ -6137,6 +6150,9 @@ function input(){
   $('prev').onclick=()=>select(-1);$('next').onclick=()=>select(1);
   $('start').onclick=start;$('again').onclick=()=>state==='paused'?pause():start();
   $('fire').onclick=demo;$('sound').onclick=mute;$('hangar').onclick=returnHome;$('touchPause').onclick=pause;
+  $('creditsButton').onclick=()=>{$('credits').hidden=false;$('creditsClose').focus()};
+  $('creditsClose').onclick=closeCredits;$('creditsDone').onclick=closeCredits;
+  $('credits').onclick=e=>{if(e.target===$('credits'))closeCredits()};
   $('localeToggle').onclick=()=>{locale=locale==='vi'?'en':'vi';setLocale(locale);onLocaleChange(locale);applyLocale();if(!$('operations').hidden)paintBoard();else overlayState()};
   $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}};
   addEventListener('keydown',e=>{

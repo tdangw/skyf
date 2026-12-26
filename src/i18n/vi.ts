@@ -29,4 +29,10 @@ export const vi: TranslationTable = {
   boost: 'TĂNG TỐC',
   languageToggleLabel: 'Đổi ngôn ngữ',
   fpsToggleLabel: 'Bật/tắt hiển thị FPS',
+  credits: 'Thông tin dự án',
+  creditsTitle: 'GHI CÔNG DỰ ÁN',
+  creditOrigin: 'Dự án gốc được chia sẻ bởi',
+  creditDevelopment: 'Phát triển tiếp bởi',
+  viewSourcePost: 'Xem bài chia sẻ gốc trên X ↗',
+  close: 'ĐÓNG',
 };

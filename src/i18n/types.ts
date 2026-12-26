@@ -32,6 +32,12 @@ export interface TranslationTable {
   boost: string;
   languageToggleLabel: string;
   fpsToggleLabel: string;
+  credits: string;
+  creditsTitle: string;
+  creditOrigin: string;
+  creditDevelopment: string;
+  viewSourcePost: string;
+  close: string;
 }
 
 export type TranslationKey = keyof TranslationTable;

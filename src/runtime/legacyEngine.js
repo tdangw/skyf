@@ -12,6 +12,7 @@
  */
 import { setLocale, t } from '../i18n';
 import { LootSystem } from '../systems/LootSystem';
+import { CORRIDOR_FLIGHT, getCorridorProgress, moveCorridorAxes } from '../systems/CorridorFlight';
 
 export async function mountSkyRaidersRuntime({ THREE, cloudTextureUrl, locale: initialLocale, onLocaleChange, onLootCollected }) {
 await document.fonts.load('32px Russo');
@@ -3091,7 +3092,7 @@ function tickWeapons(dt,p){
 
 
 const keys=new Set(),held=(...k)=>k.some(code=>keys.has(code)),stick={x:0,y:0};
-let state='title',previous,player=null,targets=[],mines=[],kills=0,score=0,stage=0,stageAge=0,clock=0,cleanup=0,countdown=0,mode='',corridorMovementActive=false,best=0;
+let state='title',previous,player=null,targets=[],mines=[],kills=0,score=0,stage=0,stageAge=0,clock=0,cleanup=0,countdown=0,mode='',corridorMovementActive=false,corridorState={startZ:0,progress:0},best=0;
 let aiming=null,marker=null,cinema=0,quake=0,redTime=0,impactTime=0,callout='',callTime=0,offCourse=false,chain=0,chainLife=0,uid=0,damageSide=0;
 const SAVE='sky-raiders-storm-v1';
 try{best=Math.max(0,Number(localStorage.getItem(SAVE))||0)}catch{}
@@ -3165,6 +3166,7 @@ function start(){
   player={kit,plane,load:armament(kit),hp:kit.armor,p:V(0,48,422),v:V(0,0,-kit.v),speed:kit.v,bank:0,yaw:0,pitch:0,
     heat:0,spin:0,jam:0,delay:0,rocketCD:0,rollCD:0,rollAge:0,rollDir:0,reload:0,tap:0,missile:0,
     n:0,shotAge:10,safe:0,boost:false,charge:100,empty:false,lives:rules.lives,recover:0,smoke:0,steer:0,focus:false,cause:''};
+  corridorState={startZ:player.p.z,progress:0};
   if(op===1){player.p.y=109}
   if(op===2){player.p.y=126;player.p.z=468}
   resetStick(player);orient(player);arena.add(plane.root);plane.root.scale.setScalar(1);plane.root.visible=true;plane.head.rotation.y=0;plane.head.rotation.z=0;
@@ -3364,6 +3366,11 @@ function flight(dt){
   orient(p);p.v.copy(p.f).multiplyScalar(p.speed);
   if(p.rollAge)p.v.addScaledVector(p.r,p.rollDir*55*Math.sin(PI*p.rollAge/.673));
   p.p.addScaledVector(p.v,dt);
+  if(corridorMovementActive){
+    p.p.x=clamp(p.p.x,-CORRIDOR_FLIGHT.halfWidth,CORRIDOR_FLIGHT.halfWidth);
+    p.p.y=clamp(p.p.y,CORRIDOR_FLIGHT.floorY,CORRIDOR_FLIGHT.ceilingY);
+    corridorState.progress=getCorridorProgress(corridorState.startZ,p.p.z);
+  }
   p.p.y=clamp(p.p.y,-110,253);
   if(hitScenery(p,true))return;
   p.shotAge+=dt;
@@ -3582,6 +3589,13 @@ function guidePlane(p,dt){
   const sy=useMouse?flightMouse.v:shapeStick(stick.y);
   const steering=clamp(shapeKey(kx,p.horizontalTime,cfg.fine)+sx,-1,1);
   const vertical=shapeKey(ky,p.verticalTime,cfg.fine);
+  if(corridorMovementActive){
+    const axes=moveCorridorAxes(p.p.x,p.p.y,steering,ky?vertical:sy,dt);
+    p.p.x=axes.x;p.p.y=axes.y;p.yaw=p.pitch=p.yawRate=p.pitchRate=0;
+    p.focus=false;p.lock=null;p.extendUntil=0;p.steer=steering;
+    p.bank=mix(p.bank,-.36*steering,damp(6.2,dt));
+    return;
+  }
   const rho=Math.hypot(p.p.x,p.p.z);
   if(rho>681)offCourse=true;
   if(rho<626)offCourse=false;
@@ -4572,6 +4586,15 @@ function paintBuffHUD(){
     });
   },u*s);
 }
+function paintCorridorProgress(){
+  if(!corridorMovementActive)return;
+  const progress=clamp(corridorState.progress);
+  block(W*.5,H*.132,()=>{
+    plate(-129,-15,258,30,'#67d7ff',6);
+    word('TO BOSS  '+Math.round(progress*100)+'%',0,-4,13,creamUI,'center',1.2);
+    tag(-112,7,224,4,'#46485a',2);tag(-112,7,224*progress,4,mint,2);
+  },u*(coarse?.84:.92));
+}
 function paintHUD(){
   ctx.clearRect(0,0,W,H);ctx.lineJoin='round';
   if(state==='battle'||state==='launch')assistStatus();
@@ -4664,7 +4687,7 @@ function paintHUD(){
       },u*small*(.688+.365*smooth(0,.132,a.age)));
     }
   }
-  paintBuffHUD();
+  paintCorridorProgress();paintBuffHUD();
 }
 
 // Mission loot. A mechanism and a cartridge can be fitted independently.

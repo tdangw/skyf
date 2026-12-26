@@ -12,6 +12,7 @@ import { FLIGHT_KITS } from '../config/kits';
 import { LEGACY_SAVE_KEYS } from '../core/constants';
 import { countStars, createDefaultSaveV2, loadSaveData, persistSaveData, SAVE_V2_KEY, totalStars } from '../core/SaveManager';
 import { GameStateManager } from '../core/GameState';
+import { getCorridorProgress, moveCorridorAxes } from '../systems/CorridorFlight';
 
 function makeMemoryStorage(initial: Record<string, string> = {}): Storage {
   const map = new Map(Object.entries(initial));
@@ -88,6 +89,13 @@ describe('Flight mode state', () => {
     expect(state.flightMode).toBe('arena');
     state.setFlightMode('corridor');
     expect(state.flightMode).toBe('corridor');
+  });
+
+  it('keeps corridor steering inside X/Y bounds and clamps boss progress', () => {
+    expect(moveCorridorAxes(110, 155, 1, 1, 1)).toEqual({ x: 112, y: 156 });
+    expect(moveCorridorAxes(-111, 25, -1, -1, 1)).toEqual({ x: -112, y: 24 });
+    expect(getCorridorProgress(422, -478)).toBeCloseTo(.25);
+    expect(getCorridorProgress(422, -4000)).toBe(1);
   });
 });
 

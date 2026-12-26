@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#201a25">
+<meta name="description" content="SKYFIRE — dieselpunk neon arcade flight combat">
+<title>SKYFIRE — Metal Storm</title>
+</head>
+<body>
+<canvas id="view"></canvas><canvas id="fx"></canvas>
+<main id="lobby" hidden>
+  <div id="brand">
+    <canvas id="logo" width="1440" height="824" aria-label="SKYFIRE"></canvas>
+    <div id="launch">
+      <button class="action" id="start"><span><i class="arrow"></i><i class="arrow"></i>TAKE OFF</span><span class="key">ENTER ↵</span></button>
+      <button id="brief" aria-label="Missions and difficulty" aria-haspopup="dialog"><span><b>MISSIONS</b><i>4</i></span><span id="missionChoice"></span><span class="opsChev">›</span></button>
+    </div>
+  </div>
+  <div id="select">
+    <button id="prev" class="sq" aria-label="Previous plane"><svg viewBox="0 0 16 24"><path d="M14 2L4 12L14 22"/></svg></button>
+    <div id="model" aria-live="polite"><div><span id="idx"></span><span id="planeName"></span></div><div><span id="category"></span> &nbsp;<span id="weapon"></span></div></div>
+    <button id="next" class="sq" aria-label="Next plane"><svg viewBox="0 0 16 24"><path d="M2 2L12 12L2 22"/></svg></button>
+    <div id="payload">
+      <div id="payloadCopy" aria-live="polite"><span id="payloadName"></span><span id="payloadInfo"></span></div>
+      <div id="payloadSlots" role="group" aria-label="Choose a special weapon"></div>
+    </div>
+  </div>
+</main>
+<section id="operations" hidden role="dialog" aria-modal="true" aria-label="Mission board">
+ <div id="board">
+  <div id="opsTop"><div><small>BRASS BAY &nbsp; / &nbsp; FLIGHT ORDERS</small><h2>MISSIONS</h2></div>
+   <div id="medalTotal"></div><button id="opsClose" class="tool" aria-label="Back to hangar">×</button>
+  </div>
+  <div id="missions" role="group" aria-label="Select a mission"></div>
+  <div id="opsInfo"><div id="objectives"></div><div id="personal"></div></div>
+  <div class="strip"><span>DIFFICULTY</span><div id="levels" role="group" aria-label="Difficulty"></div><div id="levelTip"></div></div>
+  <div class="strip"><span>FLIGHT KIT</span><div id="kits" role="group" aria-label="Flight kit"></div><div id="kitTip"></div></div>
+  <div id="opsFoot"><button id="opsBack">BACK TO HANGAR</button><button id="opsGo" class="action"><span>TAKE OFF</span><span class="key">ENTER ↵</span></button></div>
+ </div>
+</section>
+<div id="tools" hidden>
+  <button id="rangeButton" class="tool" title="Try gun upgrades (U)" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1V7 M12 17V23 M1 12H7 M17 12H23" /><circle cx="12" cy="12" r="1.3"/></svg>GUN RANGE <b>U</b></button>
+  <button id="skyToggle" class="tool" title="Cycle sky and lighting (V)" aria-label="Cycle sky and lighting"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1V3 M12 21V23 M1 12H3 M21 12H23 M4 4L5.5 5.5 M18.5 18.5L20 20 M4 20L5.5 18.5 M18.5 5.5L20 4"/></svg><span id="skyName">AUTO SKY</span><b>V</b></button>
+  <button id="sound" class="tool" title="Toggle audio (M)" aria-label="Mute" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M1 9H5L11 4V20L5 15H1Z" fill="currentColor" stroke="none"/><path class="on" d="M15 8 Q18 12 15 16 M19 5 Q25 12 19 19"/><path class="off" d="M15 9L21 15M15 15L21 9"/></svg>M</button>
+  <button id="full" class="tool" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/></svg></button>
+</div>
+<div id="help" hidden>
+ <span><kbd>Mouse / WASD</kbd> Fly</span>
+ <button id="fire"><kbd>LMB / Space</kbd><b id="firelabel" style="font-weight:400">Test fire</b></button>
+ <span><kbd>RMB / X</kbd> Special</span><span><kbd>Wheel / C</kbd> Switch</span><span><kbd>F</kbd> Pursue</span><span><kbd>MMB / Q E</kbd> Roll</span><span><kbd>Hold MMB / Shift</kbd> Boost</span><span><kbd>Esc</kbd> Pause</span><span id="touchTip">Drag to fly</span>
+</div>
+<div id="mobile" hidden>
+  <div id="stick"><i></i></div>
+  <button id="touchfire" data-key="Space">FIRE</button><button id="rocket" data-key="KeyX">ROCKET</button>
+  <button id="cycle" data-key="KeyC" aria-label="Next special weapon"><svg viewBox="0 0 24 24"><path d="M2 7h19l-4-4M22 17H3l4 4" fill="none" stroke="currentColor" stroke-width="2.65" stroke-linecap="round" stroke-linejoin="round"/></svg>SWAP</button>
+  <button id="follow" data-key="KeyF">PURSUE</button><button id="roll" data-key="KeyE">ROLL</button><button id="boost" data-key="ShiftLeft">BOOST</button>
+</div>
+<button id="touchPause" aria-label="Pause" class="tool" hidden>Ⅱ</button>
+<div id="veil" hidden><section id="card">
+ <div id="eyebrow"></div><h1 id="heading"></h1><div id="tip"></div>
+ <div id="report"></div>
+ <div id="commendations" hidden></div>
+ <div id="handling" hidden><span>Sensitivity</span>
+   <div role="group" aria-label="Flight sensitivity">
+     <button type="button">Soft</button>
+     <button type="button">Balanced</button>
+     <button type="button">Quick</button>
+   </div>
+ </div>
+ <button class="action" id="again"><span id="againLabel"></span><span class="key" id="againKey"></span></button>
+ <button id="changeMission" hidden>MISSIONS</button>
+ <button id="hangar">G &nbsp; / &nbsp; RETURN TO HANGAR</button>
+</section></div>
+<section id="bench" hidden role="dialog" aria-label="Gun upgrades">
+ <div id="shop">
+  <div id="shopFlag"></div>
+  <h2 id="shopTitle"></h2>
+  <div id="sockets">
+   <button id="mechanism">01 &nbsp; GUN</button><button id="cartridge">02 &nbsp; AMMO</button>
+  </div>
+  <div id="offers" role="group" aria-label="Select an upgrade">
+   <button class="offer"></button><button class="offer"></button><button class="offer"></button>
+  </div>
+  <div id="testStand">
+   <div id="buildName" aria-live="polite"></div>
+   <canvas id="testArt" width="1024" height="140" aria-label="Firing range"></canvas>
+  </div>
+  <div id="shopActions">
+   <button id="try"><span>TEST FIRE</span> <kbd>SPACE</kbd></button>
+   <button id="commit"><span></span><kbd></kbd></button>
+  </div>
+  <div id="shopTip"></div>
+ </div>
+</section>
+<div id="startError" hidden></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
+<!--
+Copyright (c) 2011-2012, Jovanny Lemonad (jovanny.ru), with Reserved Font Name "Russo"
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+The MIT License
+
+Copyright © 2010-2023 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+-->

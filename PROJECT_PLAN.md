@@ -1,0 +1,220 @@
+# PROJECT_PLAN.md — Sky Raiders: Metal Storm HD
+
+> **Tài liệu theo dõi tiến trình tổng hợp duy nhất trong dự án.**
+> File này tuân thủ **nguyên tắc Append-Only (KHÔNG ghi đè, KHÔNG xóa mục đã có)**. Khi thực hiện bước nào, chỉ cập nhật **mã trạng thái**, bổ sung **ghi chú kết quả/bằng chứng** (nếu có), và thêm dòng mới vào **Nhật ký cập nhật** ở cuối file.
+
+---
+
+## 1. Quy ước mã trạng thái
+
+| Mã | Ý nghĩa |
+| :--- | :--- |
+| `[TODO]` | Chưa bắt đầu |
+| `[IN_PROGRESS]` | Đang thực hiện |
+| `[BLOCKED]` | Đang bị chặn (ghi rõ lý do hoặc asset `BLOCKING` đang chờ) |
+| `[DONE]` | Đã hoàn thành triển khai (chờ verify/test) |
+| `[VERIFIED]` | Đã kiểm chứng thực tế (build/test/runtime pass) |
+| `[DEFERRED]` | Chủ động hoãn sang giai đoạn sau |
+
+### Quy tắc cập nhật bắt buộc
+1. **Không xóa** bất kỳ mục checklist hoặc quyết định cũ nào.
+2. Nếu thay đổi thiết kế, chuyển mục cũ sang `[DEFERRED]` (ghi rõ lý do) và **thêm mục mới** bên dưới.
+3. Mọi file/module/hàm tạo mới trong `src/` phải tuân thủ chuẩn ghi chú `@purpose`, `@invariants`, `@failureModes`, `@pre`, `@post`, `@expectedState` + dùng `assertInvariant` (dev-only) cho bất biến quan trọng.
+4. Mọi asset/audio thiếu file thật phải được đăng ký vào `ASSET_TRACKER.md` + `src/config/assetManifest.ts` và phân loại rõ `BLOCKING` hoặc `NON_BLOCKING`.
+
+---
+
+## 2. Thông tin dự án & Quyết định đã khóa cứng
+
+| Hạng mục | Giá trị đã chốt |
+| :--- | :--- |
+| **Tên game** | Sky Raiders — Metal Storm HD (Action-Arcade Flight RPG) |
+| **GitHub Remote** | `https://github.com/tdangw/skyf.git` |
+| **Hosting** | Firebase Hosting (`DEFERRED` — cấu hình sau; M0 chỉ tạo file mẫu) |
+| **Offline Output** | Build song song 1 file `dist-offline/index.html` (`vite-plugin-singlefile`) |
+| **Stack** | Vite + TypeScript + Three.js `0.160.0` (cố định để giữ parity shader) + Vitest |
+| **Chiến lược khởi tạo** | Dùng `reference/index.html` làm chuẩn tham chiếu (chỉ đọc), tách thành module sạch |
+| **3 `localStorage` key gốc** | `sky-raiders-storm-v1`, `sky-raiders-brass-bay-v1-handling`, `sky-raiders-metal-storm-operations-v1` (giữ tương thích khi migrate sang Save `v2`) |
+| **Tài nguyên nhân vật** | `HP` (Hull/Giáp), `MP` (Energy cho Active Skills), `EXP` (Level/SP), `Heat` (súng chính + `REDLINE`), `Boost` (động cơ) |
+| **Tiền tệ** | `GOLD` (Brass Credits) + `SHARD` (`10 Mảnh` → `1 CRYSTAL` hoàn chỉnh) |
+| **Trang bị máy bay** | 9 ô (`fuselage`, `wingLeft`, `wingRight`, `tail`, `engine`, `canopy`, `primaryWeapon`, `specialWeapon`, `core`) + 3 ô phụ kiện (`HP`, `MP`, `Coolant`) |
+| **Độ bền** | Khởi đầu = 0 đồ lắp thêm (mọi ô mặc định vô hạn độ bền). Đồ lắp thêm có độ bền riêng; về `0%` = `Broken` (KHÔNG sửa được, chỉ Tái chế) → ô đó rơi về **Mặc định**. Giữa trận giữ tạm 50% chỉ số tới hết màn mới khóa. |
+| **Cường hóa & Pity** | Có tỉ lệ thất bại, **không tụt cấp / không vỡ đồ** (chỉ mất phí + nguyên liệu). **`+1%` may mắn dùng chung toàn Lò rèn** (`forge.pityBonus`), reset về `0%` khi thành công (`effectiveChance = Math.min(100, baseChance + pityBonus)`). |
+| **Mở rộng vật phẩm** | String ID bất biến (`defId`), `ItemInstance` chỉ lưu dữ liệu động, validator `dataIntegrity.test.ts`, dùng chung `visualKey` + tinting màu vật liệu |
+| **Âm thanh** | Hybrid loader (ưu tiên file `.ogg/.mp3/.wav` → fallback Web Audio synth, timeout ngắn, không chặn loading, 4 bus: Master/BGM/SFX/UI) |
+| **Visual Pipeline** | Code Three.js (`ArtBuilder`) cho phần silhouette/cel/FX; bạn gửi 2D ref → dựng 3D code; nâng cấp `.glb` sau qua `ModelRegistry` |
+
+---
+
+## 3. Checklist tiến trình phân cấp
+
+### P0 — Khảo sát & Chốt thiết kế
+- `[VERIFIED]` **P0.1** Kiểm tra workspace trống (`c:\Users\alitt\Downloads\My Project\skyf`).
+- `[VERIFIED]` **P0.2** Tải bản gốc từ Vercel về `reference/index.html` (`1,541,170 bytes`, `6,575 dòng`).
+- `[VERIFIED]` **P0.3** Phân tích cấu trúc `reference/index.html` (Three.js r160, 2 data URI: font `Russo` + `clouds.webp`, Blob audio worker, 3 key `localStorage`, license SIL OFL 1.1).
+- `[DONE]` **P0.4** Chốt stack (Vite + TS + Three.js `0.160.0`), GitHub remote, Firebase để sau, build kép Web + Offline.
+- `[DONE]` **P0.5** Chốt chuẩn ghi chú trạng thái đúng (`@purpose`, `@invariants`, `@failureModes`, `@pre/@post/@expectedState`) + `assertInvariant`.
+- `[DONE]` **P0.6** Chốt thiết kế mở rộng Action-Arcade Flight RPG (Objective Engine, Skills, lính & Boss 3 cấp).
+- `[DONE]` **P0.7** Chốt thiết kế nhân vật chính (HP/MP/EXP, tiền tệ, Shop, phụ kiện HP/MP, Mission Board tự do tăng dần độ khó + nhánh phụ).
+- `[DONE]` **P0.8** Chốt giải phẫu 9 ô bộ phận máy bay, cánh trái/phải nhỏ/lớn (`PAIR BONUS`), công thức nguyên liệu logic, độ bền về `0%` → mặc định & tái chế, Forge Pity `+1%` dùng chung không tụt cấp.
+- `[DONE]` **P0.9** Chốt chiến lược 2D → 3D, Audio hybrid chống treo & sổ theo dõi `ASSET_TRACKER.md`.
+- `[DONE]` **P0.10** Tạo file theo dõi tổng hợp `PROJECT_PLAN.md` (append-only) trong dự án.
+
+---
+
+### M0 — Nền móng kỹ thuật & Tách sạch `reference/index.html` (100% Parity)
+
+#### M0.1 — Khởi tạo dự án & Build Pipeline
+- `[VERIFIED]` **M0.1.1** Khởi tạo `package.json`, `tsconfig.json`, `.gitignore` và cài đặt `three@0.160.0`, `@types/three`, `vite`, `vite-plugin-singlefile`, `typescript`, `vitest`. *(Đã cài Node.js LTS `v26.15.1` + `npm 11.21.3` và `npm install` thành công: 53 packages.)*
+- `[VERIFIED]` **M0.1.2** Cấu hình `vite.config.ts` (web bundle `dist/` cho Firebase Hosting) và `vite.config.offline.ts` (`dist-offline/index.html` single-file). *(Cả 2 build pass.)*
+- `[VERIFIED]` **M0.1.3** Tạo `firebase.json` + `.firebaserc.example` (chưa kết nối project Firebase thật). *(JSON verified hợp lệ.)*
+- `[DONE]` **M0.1.4** Tạo `.github/workflows/ci.yml` chạy `typecheck`, `test`, `build`, `build:offline`.
+- `[VERIFIED]` **M0.1.5** Khởi tạo Git (nếu chưa có) và gắn remote `origin` → `https://github.com/tdangw/skyf.git`.
+
+#### M0.2 — Tách Asset gốc & Lập sổ theo dõi Asset
+- `[VERIFIED]` **M0.2.1** Tách font `Russo` base64 → `src/assets/fonts/RussoOne-Regular.ttf` và giữ nguyên giấy phép `src/assets/fonts/OFL.txt`. *(TTF `36,816 bytes`, magic `00 01 00 00`, SIL OFL 1.1 preserved.)*
+- `[VERIFIED]` **M0.2.2** Tách texture `cloudImage` base64 → `src/assets/textures/clouds.webp`. *(WebP `377,202 bytes`, magic `RIFF..WEBP`.)*
+- `[VERIFIED]` **M0.2.3** Tách CSS (dòng `8–334`) → `src/ui/styles/main.css` (dùng `@font-face` trỏ tới asset mới). *(Không còn base64 font trong CSS.)*
+- `[DONE]` **M0.2.4** Tạo shell `index.html` sạch (giữ DOM ID gốc + comment bản quyền SIL OFL 1.1).
+- `[DONE]` **M0.2.5** Tạo `ASSET_TRACKER.md` ở root và `src/config/assetManifest.ts` đồng bộ ID, trạng thái, `BLOCKING/NON_BLOCKING`, fallback.
+
+#### M0.3 — Khung Core, Types, Contract & Unit Tests
+- `[DONE]` **M0.3.1** Tạo `src/core/assert.ts` (`assertInvariant` dev-only).
+- `[DONE]` **M0.3.2** Tạo `src/core/EventBus.ts` (typed event map cho Simulation ↔ Systems ↔ Audio ↔ UI).
+- `[DONE]` **M0.3.3** Tạo `src/core/math.ts` & `src/core/constants.ts` (palette `#201A25`, `#FFF1D1`, `#FFBF20`, `#EF3618`, turquoise...).
+- `[DONE]` **M0.3.4** Tạo `src/types/` (interfaces chuẩn cho `GameState`, `Aircraft`, `ItemDef`, `ItemInstance`, `PartSlot`, `MaterialDef`, `RecipeDef`, `ForgeState`, `SkillDef`, `ObjectiveDef`, `EnemyDef`, `BossPhaseDef`, `AudioManifest`, `SaveV2`).
+- `[DONE]` **M0.3.5** Tạo `src/audio/AudioManifest.ts` (danh mục `SoundId` + fallback policy).
+- `[DONE]` **M0.3.6** Tạo `src/config/materials.ts` (khung dữ liệu nguyên liệu vật lý: `scrap`, `aluminum`, `carbon`, `titanium`, `quartzGlass`, `brassCoil`, `fuelCell`, `barrelKit`, `servoKit`, `crystalShard`, `crystal`).
+- `[DONE]` **M0.3.7** Viết `src/tests/dataIntegrity.test.ts` (kiểm tra trùng ID, foreign key, công thức tái chế, bất biến Forge Pity `+1%` & reset về `0%`).
+- `[VERIFIED]` **M0.3.8** Chạy gate kiểm chứng M0.3: `npm run typecheck`, `npm test`, `npm run build`, `npm run build:offline`. *(PASS toàn bộ: `TYPECHECK=0`, `TEST=0` 8/8 passed, `BUILD=0` 566ms, `OFFLINE=0` 264ms → `dist-offline/index.html` 87.72 kB.)*
+
+#### M0.4 — Tách toàn bộ logic `reference/index.html` sang Modules (Giữ 100% gameplay gốc)
+- `[VERIFIED]` **M0.4.1** *Config & Save:* `config/aircraft.ts`, `config/weapons.ts`, `config/missions.ts`, `config/difficulties.ts`, `config/kits.ts`, `config/weather.ts`, `core/SaveManager.ts` (tương thích 3 key cũ + Save v2 migration). *(Test 14/14 passed, typecheck/build/offline pass.)*
+- `[DONE]` **M0.4.2** *Engine:* `core/GameState.ts`, `engine/Renderer.ts`, `engine/GameLoop.ts` (`dt <= 1/90s`, adaptive pixelRatio). *(Còn `InputManager.ts`, `MouseFlight.ts`, `ObjectPool.ts` sẽ tách dần từ `runtime/legacyEngine.js`.)*
+- `[VERIFIED]` **M0.4.2b** *Playable Baseline (Strangler Fig):* Tách toàn bộ runtime 3D gốc sang `src/runtime/legacyEngine.js` (`289 KB`, dùng `three@0.160.0` từ npm + `clouds.webp` qua Vite import + `main.css` + font `Russo`), nối vào `src/main.ts`. Build kép PASS (`dist/` + `dist-offline/index.html` `1.28 MB`, nhỏ hơn bản gốc `1.54 MB`).
+- `[TODO]` **M0.4.3** *Audio:* `audio/audio.worker.ts` (tách `forgeSounds` có Blob fallback cho offline) & `audio/AudioEngine.ts` (hybrid file + synth, timeout ngắn, `missingCache`, 4 bus).
+- `[TODO]` **M0.4.4** *Rendering:* `shaders/celShader.ts`, `shaders/oceanShader.ts`, `shaders/fxShaders.ts`, `geometry/ArtBuilder.ts`, `models/ModelRegistry.ts`, `models/pilot.ts`, `models/aircraft.ts`, `models/enemies.ts`, `models/flagship.ts`, `models/structures.ts`, `environment/SkyAndWeather.ts`, `environment/Clouds.ts`, `environment/BrassBay.ts`, `effects/Particles.ts`, `effects/GunRangeFX.ts`.
+- `[TODO]` **M0.4.5** *Gameplay:* `FlightPhysics.ts`, `CameraController.ts`, `WeaponSystem.ts`, `CombatSystem.ts`, `DestructionSystem.ts`, `CollisionSystem.ts`, `AISystem.ts`, `PursuitSystem.ts`, `MissionController.ts`.
+- `[TODO]` **M0.4.6** *UI:* `icons/svgIcons.ts`, `HudCanvas.ts`, `HangarScreen.ts`, `MissionBoard.ts`, `GunRangePanel.ts`, `PauseAndResults.ts`, `OverlayManager.ts`, `main.ts`.
+
+#### M0.5 — Kiểm chứng Parity M0 & Đẩy GitHub
+- `[TODO]` **M0.5.1** Verify cảnh Hangar (Orc pilot, Red Jackal, Dreadjaw, test fire) khớp bản gốc.
+- `[TODO]` **M0.5.2** Verify 4 mission gốc × 3 độ khó, 3 máy bay, 4 special, 9 combo upgrade, Gun Range, mouse/keyboard/touch, pause/restart, save/reload.
+- `[TODO]` **M0.5.3** Verify cả `dist/` (preview server) lẫn `dist-offline/index.html` (mở trực tiếp offline).
+- `[TODO]` **M0.5.4** Commit sạch và push mốc M0 lên `https://github.com/tdangw/skyf.git`.
+
+---
+
+### M1 — Objective Engine, Loot Drops, Pilot XP/Level & Save v2
+- `[TODO]` **M1.1** Xây `systems/ObjectiveEngine.ts` hỗ trợ plugin ghép nối (`eliminate`, `collect_item`, `upgrade_gear`, `defeat_boss` + tương thích `escort`, `destroy_structure`, `gate_race`).
+- `[TODO]` **M1.2** Xây `systems/LootSystem.ts` & 3D `WorldPickup` (EXP, GOLD, HP, MP, SHARD, nguyên liệu, blueprint) — tự hút gần + kéo bằng Harpoon.
+- `[TODO]` **M1.3** Xây `systems/ProgressionSystem.ts` (Pilot `level`, `EXP`, `skillPoints`, `HP/MP/EXP`, `FinalStats` aggregation).
+- `[TODO]` **M1.4** Nâng `SaveManager` lên `schemaVersion: 2` (migration an toàn từ 3 key cũ + fallback `unknown defId` + stub `CloudSyncAdapter`).
+- `[TODO]` **M1.5** Chuyển đổi Mission Board sang dạng tự do có **Main Missions** (tăng độ khó dần) + **Side Contracts** (cày tiền/vật liệu/tinh thể) + nhiệm vụ nâng cấp/thu thập.
+- `[TODO]` **M1.6** Test unit + runtime M1 (`dataIntegrity`, save migration, pickup, XP/level up).
+
+---
+
+### M2 — Active Skills (MP), Passive Tree & Roster lính mới
+- `[TODO]` **M2.1** Xây `config/skills.ts` & `systems/SkillSystem.ts` (`MP`, cooldown, `CDR`, không trùng phím lái).
+- `[TODO]` **M2.2** Triển khai đợt kỹ năng chủ động đầu tiên: `Aegis Dome`, `EMP Nova`, `Field Repair`, `Phase Dash`, `Overdrive Core`.
+- `[TODO]` **M2.3** Xây 3 nhánh Passive Tree (`Striker`, `Ironclad`, `Tinkerer`) + `ui/SkillTreePanel.ts`.
+- `[TODO]` **M2.4** Thêm **Perfect Roll (`GRAZE`)** (hồi Boost + MP + giảm Heat) và vùng nhiệt **`REDLINE` (80–95%)**.
+- `[TODO]` **M2.5** Mở rộng `config/enemies.ts` & `AISystem` thêm các loại lính: `Sniper`, `Shielder`, `Repair Blimp`, `Swarm Locust`, `Minelayer`, `Heavy Gunship`.
+- `[TODO]` **M2.6** Cập nhật `ASSET_TRACKER.md` cho SFX/icon skill & enemy mới.
+
+---
+
+### M3 — 9 ô Bộ phận Máy bay, Độ bền, Shop, Forge Pity & Phụ kiện HP/MP
+- `[TODO]` **M3.1** Xây `config/equipment.ts` & `config/recipes.ts` đầy đủ 9 ô (`fuselage`, `wingLeft`, `wingRight`, `tail`, `engine`, `canopy`, `primaryWeapon`, `specialWeapon`, `core`) + biến thể **Cánh Nhỏ / Lớn** + `PAIR BONUS`.
+- `[TODO]` **M3.2** Triển khai **Độ bền (Durability)** theo bộ phận trúng đạn + phạt rơi máy bay; `0%` giữ tạm 50% tới hết màn, về Hangar khóa `Broken` (chỉ Tái chế) & tự rơi về **Mặc định (vô hạn độ bền)**.
+- `[TODO]` **M3.3** Xây `systems/CraftingSystem.ts`: chế tạo, cường hóa `+0 → +10` với **Forge Pity `+1%` dùng chung**, ghép `10 SHARD → 1 CRYSTAL`, tái chế (`Salvage` cả đồ `Broken`), khóa bảo vệ đồ quý (`Lock Item`).
+- `[TODO]` **M3.4** Xây **Shop** (mua trang bị theo Tier, **Sửa lẻ / Sửa tất cả**, mua phụ kiện tiêu hao `Repair Kit HP`, `Energy Cell MP`, `Coolant Flush`) + `Quick Belt` dùng trong trận.
+- `[TODO]` **M3.5** Xây giao diện **`ui/CharacterPanel.ts`**, **`ui/ShopPanel.ts`**, **`ui/ForgePanel.ts`** (có filter/sort/search, Item Diff Tooltip, thanh hiển thị `baseChance + pityBonus`).
+- `[TODO]` **M3.6** Liên kết hình dáng 3D cơ bản theo `visualKey` + tinting (*Nhôm / Carbon / Titan*) trên máy bay Hangar & trong trận.
+- `[TODO]` **M3.7** Viết test đầy đủ cho công thức Durability, Fallback Mặc định, Pity `+1%` (đặc biệt case đạt `100%` tuyệt đối), Salvage, Shop balance.
+
+---
+
+### M4 — Boss 3 cấp (`miniboss` / `boss` / `megaboss`)
+- `[TODO]` **M4.1** Xây `systems/BossPhaseMachine.ts` (Phase transitions, telegraph, weakpoints, stun/interrupt bằng EMP/Tesla, breakup sequence).
+- `[TODO]` **M4.2** Nâng cấp Boss gốc (`Dreadjaw MK-II` đa phase + `Black Aces` rework thành các chiến thuật riêng biệt).
+- `[TODO]` **M4.3** Thêm **Mini-Boss** đầu tiên (rớt nguyên liệu Tier 2–3 + `SHARD`).
+- `[TODO]` **M4.4** Thêm **Mega-Boss** đa tầng *(phối hợp phá mục tiêu + né telegraph + rớt `CRYSTAL` & Blueprint hiếm — kiểm tra `ASSET_TRACKER.md` nếu cần 2D concept art `BLOCKING`)*.
+- `[TODO]` **M4.5** Xây `ui/BestiaryPanel.ts` (sổ tay quái/boss, điểm yếu, drop table).
+
+---
+
+### M5 — Mở rộng Biome, Nâng cấp Hình ảnh/Âm thanh & Firebase
+- `[TODO]` **M5.1** Thêm `config/biomes.ts` & biome mới (`Smelter Foundry` hoặc `Thunder Spire` có yếu tố môi trường ảnh hưởng gameplay).
+- `[TODO]` **M5.2** Thay dần icon SVG / chân dung bằng **2D artwork vẽ tay** và model `.glb` nâng cấp qua `ModelRegistry` theo `ASSET_TRACKER.md`.
+- `[TODO]` **M5.3** Bổ sung **file âm thanh rời (BGM + SFX)** vào `public/assets/audio/` và kiểm tra hybrid fallback.
+- `[TODO]` **M5.4** Cấu hình **Firebase Hosting** (`.firebaserc`, GitHub Actions deploy tự động) và tùy chọn **Firebase Auth + Firestore Cloud Save** qua `CloudSyncAdapter`.
+
+---
+
+### QA — Kiểm thử tổng hợp (Chạy lại ở mỗi mốc lớn)
+- `[TODO]` **QA.1** Test `npm run typecheck` + `vitest run` + `npm run build` + `npm run build:offline`.
+- `[TODO]` **QA.2** Test đầy đủ luồng Desktop (Mouse-only, Keyboard) & Mobile (Touch, Landscape & Portrait).
+- `[TODO]` **QA.3** Test Pause / Focus loss / Restart / Offline (ngắt mạng) / Reload giữ save.
+- `[TODO]` **QA.4** Test thiếu file audio/texture → không crash, không treo loading, fallback sạch.
+- `[TODO]` **QA.5** Test hiệu năng FPS (dynamic resolution, object pool, `prefers-reduced-motion`).
+
+---
+
+## 4. Nhật ký cập nhật (Append-Only Progress Log)
+
+| Thời gian | Mốc / Mã | Trạng thái | Ghi chú / Bằng chứng |
+| :--- | :--- | :--- | :--- |
+| 2026-12-26 | `P0.1–P0.3` | `[VERIFIED]` | Đã tải `reference/index.html` (`1,541,170 bytes`, `6,575 dòng`), xác định Three.js `r160`, 2 data URI (`Russo` font + `clouds.webp`), Blob audio worker, 3 key `localStorage`, SIL OFL 1.1. |
+| 2026-12-26 | `P0.4–P0.9` | `[DONE]` | Đã chốt toàn bộ quyết định kiến trúc, RPG, nhân vật chính, độ bền, 9 ô bộ phận, nguyên liệu, Forge Pity `+1%` dùng chung, audio fallback và `ASSET_TRACKER.md`. |
+| 2026-12-26 | `P0.10` | `[DONE]` | Khởi tạo `PROJECT_PLAN.md` (append-only, checklist phân cấp gắn mã trạng thái) trực tiếp trong workspace. Sẵn sàng bắt đầu `M0.1`. |
+| 2026-12-26 | `M0.1–M0.3.7` | `[DONE]` | Tạo toàn bộ config (`package.json`, `tsconfig.json`, `vite.config.ts`, `vite.config.offline.ts`, `firebase.json`, `.firebaserc.example`, `.github/workflows/ci.yml`), init Git + remote `origin` (`https://github.com/tdangw/skyf.git`), tách thành công `RussoOne-Regular.ttf` (`36,816 B`), `OFL.txt`, `clouds.webp` (`377,202 B`), `main.css`, `index.html`, tạo `ASSET_TRACKER.md`, `src/config/assetManifest.ts`, `src/core/`, `src/types/`, `src/audio/AudioManifest.ts`, `src/config/materials.ts`, `src/tests/dataIntegrity.test.ts`, `src/main.ts`. Verify JSON/TTF/WebP/CSS/OFL pass bằng Python 3.13.17. |
+| 2026-12-26 | `M0.3.8` | `[BLOCKED]` | Máy chưa có `node`/`npm` trong PATH (chỉ có Git `2.56.1` và Python `3.13.17`). Cần cài Node.js LTS rồi chạy `npm install`, `npm run typecheck`, `npm test`, `npm run build`, `npm run build:offline`. |
+| 2026-12-26 | `M0.3.8` | `[VERIFIED]` | Đã cài Node.js LTS `v26.15.1` (`npm 11.21.3`) qua `winget`, `npm install` (53 packages, 14s). Pass toàn bộ gate: `typecheck` (0 lỗi), `vitest run` (8/8 passed), `build` (`dist/`, 566ms), `build:offline` (`dist-offline/index.html` 87.72 kB, 264ms). Đã mở khóa `M0.4`. |
+| 2026-12-26 | `M0.4.1` | `[VERIFIED]` | Tách chính xác dữ liệu gốc từ `reference/index.html` sang `config/aircraft.ts`, `config/weapons.ts`, `config/missions.ts`, `config/difficulties.ts`, `config/kits.ts`, `config/weather.ts` và `core/SaveManager.ts` (migration 3 key cũ → Save v2, `noopCloudSync`). Thêm `src/tests/configAndSave.test.ts`. Gate pass: `typecheck=0`, `vitest=14/14 passed`, `build=0`, `offline=0`. (Còn `config/ai.ts` & `core/GameState.ts` sẽ tách cùng `M0.4.2`/`M0.4.5`.) |
+| 2026-12-26 | `M0.4.2 / M0.4.2b` | `[VERIFIED]` | Tạo `core/GameState.ts`, `engine/Renderer.ts`, `engine/GameLoop.ts`, `src/vite-env.d.ts`, `src/runtime/legacyEngine.js` (`289 KB`) + `legacyEngine.d.ts`, nối vào `src/main.ts`. Game đã chạy full giao diện 3D gốc (Hangar + Orc + Dreadjaw + 4 Mission + Audio + HUD). Gate pass: `typecheck=0`, `vitest=14/14 passed`, `build=0` (`dist/` 1.27s, chunk `three` riêng), `offline=0` (`dist-offline/index.html` `1,278.08 kB`, 1.36s). |
+| 2026-12-26 | `R1-PLAN` | `[DONE]` | Phân tích & bổ sung yêu cầu mới (append-only): đổi tên/phong cách (Skyfire...), chế độ `corridor` tiến thẳng tới Boss + địch bay qua mặt quay ngược tấn công, chướng ngại vật (thiên thạch/mảnh vỡ/thùng nổ), vật phẩm rơi + tự hút + Buff tạm thời (`+Damage`, `Shield`, `Wingman Drone`), đa ngôn ngữ `vi/en` (`src/i18n/`). Đã kiểm tra thực tế `RussoOne-Regular.ttf` **thiếu 13 ký tự tiếng Việt** (`ơ, ư, Ơ, Ư, ả, ạ, ế, ệ, ộ, ở, ử, ữ, ỹ`) → cần bổ sung font tiếng Việt local. Chờ người dùng chốt 4 câu hỏi trước khi bắt tay code R1/M1. |
+| 2026-12-27 | `R1.1` | `[DONE]` | Đã chốt SKYFIRE; giữ dieselpunk ấm và bổ sung cyberpunk/neon cyan. Cập nhật logo canvas, title/metadata, package description và điểm nhấn HUD. Không thêm asset file ở phase này nên ASSET_TRACKER không đổi. |
+
+---
+
+## 5. Bổ sung phạm vi R1 (Append-Only — Không ghi đè mục cũ)
+
+### R1.1 — Đổi tên & Khác biệt hóa Phong cách (`Rebrand & Visual Identity`)
+- `[DONE]` **R1.1.1** Chốt tên thương hiệu mới (đề xuất: **SKYFIRE** / **SKYFORGE** / **CLOUDFIRE** / **ASHEN WINGS** / **FLARESTORM**).
+- `[DONE]` **R1.1.2** Chốt bảng màu & phong cách khác biệt so với *Sky Raiders* (palette, logo canvas mới, khung HUD riêng, đề-can máy bay).
+- `[DONE]` **R1.1.3** Cập nhật title, metadata, `package.json` description, logo và `ASSET_TRACKER.md`.
+
+### R1.2 — Đa ngôn ngữ Tiếng Việt / Tiếng Anh (`src/i18n/`)
+- `[VERIFIED]` **R1.2.1** Kiểm tra glyph tiếng Việt trong `src/assets/fonts/RussoOne-Regular.ttf` → **thiếu 13 ký tự** (`ơ, ư, Ơ, Ư, ả, ạ, ế, ệ, ộ, ở, ử, ữ, ỹ`).
+- `[TODO]` **R1.2.2** Thêm font tiếng Việt đậm cục bộ (ví dụ `Chakra Petch` / `Barlow Condensed` / `Be Vietnam Pro` OFL `.ttf`/`.woff2` vào `src/assets/fonts/` để chạy offline không lỗi dấu).
+- `[TODO]` **R1.2.3** Xây `src/i18n/types.ts`, `src/i18n/vi.ts`, `src/i18n/en.ts`, `src/i18n/index.ts` (`t(key, params)` + lưu `locale: 'vi' | 'en'` vào `SaveDataV2`).
+- `[TODO]` **R1.2.4** Thêm nút chuyển ngôn ngữ **`VI | EN`** trên thanh công cụ Hangar & màn hình Pause.
+- `[TODO]` **R1.2.5** Bổ sung test `i18n` vào `dataIntegrity.test.ts` (đảm bảo 100% key `en` và `vi` khớp nhau, không thiếu bản dịch).
+
+### R1.3 — Chế độ màn chơi tiến về phía trước (`flightMode: 'corridor'`)
+- `[TODO]` **R1.3.1** Mở rộng `flightMode: 'arena' | 'corridor'` trong `config/missions.ts` & `core/GameState.ts` (giữ `arena` cho màn tự do, thêm `corridor` kiểu bắn máy bay tiến thẳng về phía trước).
+- `[TODO]` **R1.3.2** Bộ điều khiển hành lang `X/Y` tiến theo trục `-Z`: lạng lách mượt, roll/boost né đạn, thanh tiến trình quãng đường `0% → 100%` tới Boss.
+- `[TODO]` **R1.3.3** AI **`turnbackBehavior`** cho địch bay qua mặt: `despawn` | `u_turn_front` (vòng quay lại phía trước) | `flank_rear` (cảnh báo sau lưng + bắn rải rồi vọt lên lại), giới hạn số chiếc quay lại đồng thời để công bằng.
+- `[TODO]` **R1.3.4** Chuyển cảnh mượt từ đoạn hành lang `100%` vào **Boss Phase Arena** trước mặt; hạ Boss là qua màn.
+
+### R1.4 — Chướng ngại vật trên không (`Obstacles`)
+- `[TODO]` **R1.4.1** Xây `systems/ObstacleSystem.ts` với 3 loại: `indestructible` (trụ thép/vách đá/xác tàu), `destructible` (thiên thạch/mảnh vỡ/thùng nhiên liệu nổ dây chuyền → rớt loot), `hazard` (sét/luồng lửa báo trước).
+- `[TODO]` **R1.4.2** Ràng buộc công bằng: khe hở tối thiểu `>= 3×` sải cánh máy bay, spawn đủ xa (`>= 380–520 m`) để luôn né/phá kịp.
+
+### R1.5 — Vật phẩm rơi ra, Tự hút (`Magnet`) & Vật phẩm Buff trong trận
+- `[TODO]` **R1.5.1** Triển khai `systems/LootSystem.ts` + 3D `WorldPickup` (EXP, GOLD, HP, MP, SHARD, nguyên liệu, blueprint) hiển thị ngay trong cả `arena` lẫn `corridor`.
+- `[TODO]` **R1.5.2** Cơ chế **Auto-Magnet**: bay vào bán kính `pickupRadius` → vật phẩm tự tăng tốc hút về máy bay + âm thanh `fx_pickup_loot` (riêng `corridor` trôi chậm theo trục `Z` và hút rộng `X/Y`).
+- `[TODO]` **R1.5.3** Thêm **Combat Buff Pickups** tạm thời trong trận:
+  - `buff_damage` (`+Damage` / Overcharge tạm thời, có thể cộng tầng tạm)
+  - `buff_shield` (`Shield / Aegis` hấp thụ sát thương & bảo vệ độ bền trang bị)
+  - `buff_wingman` (`Wingman Drone` — máy bay con bay kẹp cánh tự bắn phụ)
+  - `buff_magnet` *(gợi ý)*: hút toàn bộ loot đang có trên màn hình
+  - `buff_rapid` *(gợi ý)*: tăng tốc bắn + giảm heat tạm thời
+- `[TODO]` **R1.5.4** HUD hiển thị icon + thanh thời gian buff đang hoạt động & badge `Lv` súng tạm.
+
+### R1.6 — Thụ hưởng vào tiến trình M1 & M3 (lộ trình ưu tiên đề xuất)
+- `[TODO]` **R1.6.1** *(Ưu tiên chơi thử sớm)* Sau khi chốt `R1.1–R1.2`, làm **`R1.5` (Loot + Auto-Magnet + Buff + Drone)** + **`R1.3/R1.4` (1 màn `corridor` mẫu có thiên thạch & Boss cuối)** để thấy sự khác biệt rõ rệt ngay trong game.
+- `[TODO]` **R1.6.2** Nối tiếp **`M3` (Shop + Độ bền `0%` + Nâng cấp/Ghép đồ Forge Pity `+1%` + Character Panel)** dùng chính nguồn tiền/nguyên liệu/mảnh tinh thể vừa rơi ra!
+

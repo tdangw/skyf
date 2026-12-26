@@ -251,3 +251,23 @@
 | 2026-12-26 | `R1.4.2` | `[DONE]` | Khóa spawn distance 480 m (range 380–520 m) và kiểm tra lane clearance 147 m >= 3× wingspan tối đa 13,34 m; thêm invariant và test. Gate pass: `typecheck`, 24/24 test, web build, offline build. |
 | 2026-12-26 | `R1.6.1` | `[DONE]` | Hoàn thành corridor sample BLACK ACES với R1.3/R1.4 và đủ loot, magnet, buff, wingman từ R1.5. Gate pass: `typecheck`, 24/24 test, web build, offline build. |
 
+### R1.8 — Mobile Input, Loot Motion, Settings & Credits (đã chốt hướng)
+- `[TODO]` **R1.8.1** Sửa và xác minh touch đa điểm: giữ `KHÓA MỤC TIÊU` và `BẮN` cùng lúc, pointerdown/up/cancel độc lập, bố trí vùng chạm tránh chồng lấn trên portrait/landscape; bổ sung kiểm tra mobile QA.
+- `[TODO]` **R1.8.2** Nâng loot motion: vật phẩm bật khỏi điểm rơi bằng impulse/bounce có giới hạn, sau đó hút về player theo đường cong mượt khi vào pickup radius; dùng chuyển động theo `dt` và giới hạn số hiệu ứng để giữ FPS ổn định.
+- `[TODO]` **R1.8.3** Thêm mục Credits/About: “Original project shared by @vib3coded; further development by tdangw.” Liên kết tới bài nguồn X; chỉ mô tả ghi công, không tuyên bố giấy phép khi chưa xác minh.
+- `[TODO]` **R1.8.4** Thêm menu Settings đầy đủ, lưu lựa chọn: Master/Music/SFX, ngôn ngữ, độ nhạy điều khiển, chất lượng hình ảnh/FPS và giảm hiệu ứng. Audio controls nối với các bus của `AudioEngine` sau khi M0.4.3 sẵn sàng.
+
+### M3 bổ sung — Pilot Roster & Character Selection (đã chốt hướng)
+- `[TODO]` **M3.8** Cho chọn phi công ở Hangar và lưu lựa chọn; mỗi phi công có passive modifier riêng theo các nhóm Speed, Damage, HP và MP. Khai báo dữ liệu trong config để cân bằng mà không gắn chỉ số vào model.
+- `[TODO]` **M3.8.1** Thêm Lyly (nữ) làm phi công đầu tiên theo hướng art có thể thay thế; hiện dùng procedural/SVG fallback, chưa chặn gameplay vì chưa có ảnh. Đăng ký portrait/model key để có thể thay asset sau mà không đổi logic chọn phi công.
+- `[TODO]` **M3.8.2** Khi thay asset, tải theo registry với fallback, giới hạn kích thước texture/model và kiểm tra FPS trên mobile; ảnh Lyly sẽ bổ sung khi người dùng cung cấp/tạo sau.
+
+### Thứ tự triển khai sau khi chốt
+1. R1.8.1 mobile touch input.
+2. R1.8.2 loot bounce và curved magnet.
+3. R1.8.3 Credits/About và R1.8.4 Settings.
+4. M1 progression/data trước khi nối Shop/Forge tại M3; sau đó triển khai M3.8 roster cùng Character Panel.
+
+### Nhật ký bổ sung (Append-Only)
+| 2026-12-26 | `R1.8 / M3.8 / ASSET` | `[TODO]` | Ghi nhận yêu cầu đã chốt: touch lock+fire đa điểm, loot bounce+curved magnet, Settings đầy đủ, Credits cho @vib3coded và tdangw, phi công có modifier riêng, Lyly là phi công nữ đầu tiên với asset fallback cho tới khi có ảnh. Nguồn: https://x.com/vib3coded/status/2134755055027061119; giấy phép chưa xác minh. |
+

@@ -51,3 +51,17 @@ export function isCorridorEnemyAhead(playerZ: number, enemyZ: number, safetyGap 
   assertInvariant([playerZ, enemyZ, safetyGap].every(Number.isFinite) && safetyGap > 0, 'CorridorFlight.isCorridorEnemyAhead', 'positions must be finite and gap positive');
   return enemyZ <= playerZ - safetyGap;
 }
+
+export function selectCorridorApproachers(
+  playerZ: number,
+  enemies: readonly { id: number; z: number; alive: boolean }[],
+  maxApproachers = 2,
+  approachRange = 170,
+): number[] {
+  assertInvariant(Number.isFinite(playerZ) && Number.isSafeInteger(maxApproachers) && maxApproachers >= 0, 'CorridorFlight.selectCorridorApproachers', 'player Z and quota must be valid');
+  return enemies
+    .filter((enemy) => enemy.alive && Number.isFinite(enemy.z) && playerZ - enemy.z >= 36 && playerZ - enemy.z <= approachRange)
+    .sort((a, b) => (playerZ - a.z) - (playerZ - b.z) || a.id - b.id)
+    .slice(0, maxApproachers)
+    .map((enemy) => enemy.id);
+}

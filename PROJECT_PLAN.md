@@ -206,7 +206,7 @@
 - `[DONE]` **R1.3.4** Chuyển cảnh mượt từ đoạn hành lang `100%` vào **Boss Phase Arena** trước mặt; hạ Boss là qua màn. *(Ở 100%, tiến độ khóa tại 100%, tốc độ tiến dừng và encounter cuối BLACK ACES được dựng phía trước, giữ linked escort/shield; hạ leader kết thúc mission.)*
 - `[VERIFIED]` **R1.3.5** Chỉ mission 4 `BLACK ACES` dùng corridor; ba mission còn lại tiếp tục `arena` bay tự do như hiện tại. *(FlightMode map được kiểm tra trong config test: arena, arena, arena, corridor.)*
 - `[DONE]` **R1.3.6** Corridor giữ góc bám phía sau 3D hiện tại; máy bay tự tiến, người chơi chỉ điều khiển né theo X/Y trong giới hạn hành lang. Không có spawn hoặc sát thương từ sau lưng. *(Giữ `follow()` camera phía sau, hướng tiến -Z và controller khóa X/Y; wave spawn trước mặt, AI không bắn khi vượt qua phía sau.)*
-- `[TODO]` **R1.3.7** Địch xuất hiện từng wave ở phía trước, giữ khoảng cách bắn giao tranh. Địch flank có thể vòng rộng nhưng phải quay lại phía trước; cảnh báo và giới hạn số địch áp sát đồng thời. Giữ encounter khiên escort/thủ lĩnh Black Aces hiện có ở wave cuối. *Làm rõ và thay thế phần “bắn rải phía sau” trong R1.3.3: địch không được spawn hoặc gây sát thương từ phía sau.*
+- `[DONE]` **R1.3.7** Địch xuất hiện từng wave ở phía trước, giữ khoảng cách bắn giao tranh. Địch flank có thể vòng rộng nhưng phải quay lại phía trước; cảnh báo và giới hạn số địch áp sát đồng thời. Giữ encounter khiên escort/thủ lĩnh Black Aces hiện có ở wave cuối. *Làm rõ và thay thế phần “bắn rải phía sau” trong R1.3.3: địch không được spawn hoặc gây sát thương từ phía sau.* *(Giới hạn hai địch áp sát gần nhất; các địch còn lại giữ phía trước, wave cuối giữ linked escort/shield. Không có spawn hoặc gây sát thương từ sau.)*
 
 ### R1.4 — Chướng ngại vật trên không (`Obstacles`)
 - `[TODO]` **R1.4.1** Xây `systems/ObstacleSystem.ts` với 3 loại: `indestructible` (trụ thép/vách đá/xác tàu), `destructible` (thiên thạch/mảnh vỡ/thùng nhiên liệu nổ dây chuyền → rớt loot), `hazard` (sét/luồng lửa báo trước).
@@ -246,4 +246,5 @@
 | 2026-12-26 | `R1.3.4` | `[DONE]` | Khi tiến độ corridor đạt 100%, dừng tiến, dựng wave cuối BLACK ACES phía trước với escort/shield; hạ leader kết thúc mission. Gate pass: `typecheck`, 19/19 test, web build, offline build. |
 | 2026-12-26 | `R1.3.5` | `[VERIFIED]` | Kiểm tra cấu hình mode cho đủ bốn mission: METAL STORM/GATE CRASH/SKY FREIGHT giữ arena, BLACK ACES dùng corridor. Gate pass: 19/19 test, web/offline build. |
 | 2026-12-26 | `R1.3.6` | `[DONE]` | Giữ camera bám sau, tiến tự động -Z và né X/Y có giới hạn; spawn/AI giữ quy tắc phía trước. Gate pass: `typecheck`, 19/19 test, web build, offline build. |
+| 2026-12-26 | `R1.3.7` | `[DONE]` | Giới hạn hai địch áp sát cùng lúc, giữ các địch khác phía trước; cảnh báo wave và linked escort/shield ở wave cuối được giữ. Gate pass: `typecheck`, 20/20 test, web build, offline build. |
 

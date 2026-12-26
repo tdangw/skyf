@@ -12,7 +12,7 @@ import { FLIGHT_KITS } from '../config/kits';
 import { LEGACY_SAVE_KEYS } from '../core/constants';
 import { countStars, createDefaultSaveV2, loadSaveData, persistSaveData, SAVE_V2_KEY, totalStars } from '../core/SaveManager';
 import { GameStateManager } from '../core/GameState';
-import { corridorSpawnPosition, getCorridorProgress, isCorridorEnemyAhead, moveCorridorAxes } from '../systems/CorridorFlight';
+import { corridorSpawnPosition, getCorridorProgress, isCorridorEnemyAhead, moveCorridorAxes, selectCorridorApproachers } from '../systems/CorridorFlight';
 
 function makeMemoryStorage(initial: Record<string, string> = {}): Storage {
   const map = new Map(Object.entries(initial));
@@ -103,6 +103,16 @@ describe('Flight mode state', () => {
     expect(spawn.z).toBeLessThan(422);
     expect(isCorridorEnemyAhead(422, spawn.z)).toBe(true);
     expect(isCorridorEnemyAhead(422, 390)).toBe(false);
+  });
+
+  it('limits close corridor approach to the two nearest living enemies ahead', () => {
+    expect(selectCorridorApproachers(500, [
+      { id: 3, z: 380, alive: true },
+      { id: 2, z: 350, alive: true },
+      { id: 1, z: 420, alive: true },
+      { id: 4, z: 330, alive: false },
+      { id: 5, z: 515, alive: true },
+    ])).toEqual([1, 3]);
   });
 });
 

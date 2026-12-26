@@ -12,7 +12,7 @@
  */
 import { setLocale, t } from '../i18n';
 import { LootSystem } from '../systems/LootSystem';
-import { CORRIDOR_FLIGHT, corridorSpawnPosition, getCorridorProgress, isCorridorEnemyAhead, moveCorridorAxes } from '../systems/CorridorFlight';
+import { CORRIDOR_FLIGHT, corridorSpawnPosition, getCorridorProgress, isCorridorEnemyAhead, moveCorridorAxes, selectCorridorApproachers } from '../systems/CorridorFlight';
 
 export async function mountSkyRaidersRuntime({ THREE, cloudTextureUrl, locale: initialLocale, onLocaleChange, onLootCollected }) {
 await document.fonts.load('32px Russo');
@@ -2759,6 +2759,7 @@ function clearRun(e,delay){
 }
 function pilotStep(e,dt,p,dist){
   const {ai,role,side}=e,ace=role===3,big=role===1,ram=role===2;
+  const mayApproach=!corridorMovementActive||selectCorridorApproachers(p.p.z,targets.map(other=>({id:other.index,z:other.p.z,alive:other.health>0}))).includes(e.index);
   for(const key of ['escape','pass','evade','grace','run','stun'])e[key]=Math.max(0,e[key]-dt);
   e.roll=e.evade&&ace?TAU*smooth(.78,0,e.evade)*side:0;
   const dif=e.p.clone().sub(p.p),ahead=dif.dot(p.f)/(dist||1),sideways=dif.dot(p.r);
@@ -2784,7 +2785,11 @@ function pilotStep(e,dt,p,dist){
     }
   }
   let goal=p.p.clone(),speed=ai.speed,turnCap=ai.turn,mode='intercept';
-  if(corridorMovementActive&&e.p.z>p.p.z-140){
+  if(corridorMovementActive&&e.p.z>p.p.z-140&&!mayApproach){
+    goal.set(clamp(e.p.x*.45+p.p.x*.55,-92,92),clamp(e.p.y*.4+p.p.y*.6,32,148),p.p.z-215);
+    speed=Math.max(ai.speed,p.speed*1.12);turnCap=Math.max(ai.turn,1.42);mode='hold_front';
+    e.wind=e.charge=e.run=0;e.shot=null;
+  }else if(corridorMovementActive&&e.p.z>p.p.z-36){
     goal.set(clamp(e.p.x*.45+p.p.x*.55,-92,92),clamp(e.p.y*.4+p.p.y*.6,32,148),p.p.z-205);
     speed=Math.max(ai.speed,p.speed*1.12);turnCap=Math.max(ai.turn,1.42);mode='turnback';
     e.wind=e.charge=e.run=0;e.shot=null;

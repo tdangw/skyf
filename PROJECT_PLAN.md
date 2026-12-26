@@ -297,4 +297,5 @@
 | 2026-12-26 | `R1.8.6` | `[DONE]` | Sau phản hồi playtest, đổi riêng BLACK ACES về arena bay tự do; test mission map xác nhận cả bốn mission là arena. Corridor code và phase trước vẫn được giữ để tránh mất công việc đã commit. |
 | 2026-12-26 | `PLAN-REBASE` | `[DONE]` | Đặt lại nguồn chuẩn kế hoạch: mọi mission dùng arena; corridor/R1.3/R1.4 và corridor sample R1.6 được đánh dấu archived/deferred, không bật lại nếu chưa được duyệt. Hướng tiếp tục là M1 progression rồi M3 Shop/Forge/Character Panel; giữ nguyên lịch sử và code đã commit. |
 | 2026-12-26 | `R1.8.7` | `[DONE]` | Làm lại popup Settings/Credits cho mobile theo style popup game; bỏ nút đóng dưới, giữ X trên; thêm role credits và mở full MIT/OFL notices trong modal. `typecheck`, 25/25 test, web/offline build pass. |
+| 2026-12-26 | `R1.8.9` | `[VERIFIED]` | Gỡ mode không còn trong roadmap khỏi runtime/config/types/tests, bỏ `CorridorFlight`/`ObstacleSystem` và các nhánh loot chỉ dùng cho mode đó; giữ các ghi chép trước đây làm lịch sử. Chuẩn hóa popup title thành `CREDITS`. Gate pass: typecheck, 17/17 test, web build và offline build. |
 

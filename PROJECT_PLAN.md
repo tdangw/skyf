@@ -37,6 +37,7 @@
 | **3 `localStorage` key gốc** | `sky-raiders-storm-v1`, `sky-raiders-brass-bay-v1-handling`, `sky-raiders-metal-storm-operations-v1` (giữ tương thích khi migrate sang Save `v2`) |
 | **Tài nguyên nhân vật** | `HP` (Hull/Giáp), `MP` (Energy cho Active Skills), `EXP` (Level/SP), `Heat` (súng chính + `REDLINE`), `Boost` (động cơ) |
 | **Tiền tệ** | `GOLD` (Brass Credits) + `SHARD` (`10 Mảnh` → `1 CRYSTAL` hoàn chỉnh) |
+| **Flight mode đang dùng** | Cả bốn mission dùng `arena` bay tự do. `BLACK ACES` giữ gameplay gốc; corridor/R1.3 đã bị loại khỏi gameplay hiện tại và chỉ còn là code/lịch sử lưu trữ. Không bật lại nếu chưa được người dùng duyệt lại. |
 | **Trang bị máy bay** | 9 ô (`fuselage`, `wingLeft`, `wingRight`, `tail`, `engine`, `canopy`, `primaryWeapon`, `specialWeapon`, `core`) + 3 ô phụ kiện (`HP`, `MP`, `Coolant`) |
 | **Độ bền** | Khởi đầu = 0 đồ lắp thêm (mọi ô mặc định vô hạn độ bền). Đồ lắp thêm có độ bền riêng; về `0%` = `Broken` (KHÔNG sửa được, chỉ Tái chế) → ô đó rơi về **Mặc định**. Giữa trận giữ tạm 50% chỉ số tới hết màn mới khóa. |
 | **Cường hóa & Pity** | Có tỉ lệ thất bại, **không tụt cấp / không vỡ đồ** (chỉ mất phí + nguyên liệu). **`+1%` may mắn dùng chung toàn Lò rèn** (`forge.pityBonus`), reset về `0%` khi thành công (`effectiveChance = Math.min(100, baseChance + pityBonus)`). |
@@ -201,6 +202,7 @@
 - `[DONE]` **R1.2.5** Bổ sung test `i18n` vào `dataIntegrity.test.ts` (đảm bảo 100% key `en` và `vi` khớp nhau, không thiếu bản dịch).
 
 ### R1.3 — Chế độ màn chơi tiến về phía trước (`flightMode: 'corridor'`)
+> **ARCHIVED / KHÔNG CÒN LÀ HƯỚNG GAMEPLAY.** Các mục bên dưới ghi lịch sử thử nghiệm corridor. Hiện không mission nào dùng mode này; không tiếp tục sửa, bật lại hoặc lấy các mục corridor làm yêu cầu đang mở nếu người dùng chưa duyệt lại. Runtime/config corridor được giữ nguyên làm tư liệu, không phải roadmap hoạt động.
 - `[DONE]` **R1.3.1** Mở rộng `flightMode: 'arena' | 'corridor'` trong `config/missions.ts` & `core/GameState.ts` (giữ `arena` cho màn tự do, thêm `corridor` kiểu bắn máy bay tiến thẳng về phía trước). *(Ba mission giữ arena; BLACK ACES được đánh dấu corridor. Runtime chọn mode theo mission; chuyển động corridor sẽ bật ở R1.3.2.)*
 - `[DONE]` **R1.3.2** Bộ điều khiển hành lang `X/Y` tiến theo trục `-Z`: lạng lách mượt, roll/boost né đạn, thanh tiến trình quãng đường `0% → 100%` tới Boss. *(Thêm giới hạn trục, vận tốc né và tiến độ; controller sẽ bật sau khi R1.3.3 chặn spawn/đòn đánh từ sau lưng.)*
 - `[DONE]` **R1.3.3** AI **`turnbackBehavior`** cho địch bay qua mặt: `despawn` | `u_turn_front` (vòng quay lại phía trước) | `flank_rear` (cảnh báo sau lưng + bắn rải rồi vọt lên lại), giới hạn số chiếc quay lại đồng thời để công bằng. *(BLACK ACES spawn wave trước mặt, cảnh báo wave, không có spawn/đòn đánh từ sau; địch phụ dư bị despawn. Phần `flank_rear` đã được thay bằng ràng buộc R1.3.7.)*
@@ -210,12 +212,13 @@
 - `[DONE]` **R1.3.7** Địch xuất hiện từng wave ở phía trước, giữ khoảng cách bắn giao tranh. Địch flank có thể vòng rộng nhưng phải quay lại phía trước; cảnh báo và giới hạn số địch áp sát đồng thời. Giữ encounter khiên escort/thủ lĩnh Black Aces hiện có ở wave cuối. *Làm rõ và thay thế phần “bắn rải phía sau” trong R1.3.3: địch không được spawn hoặc gây sát thương từ phía sau.* *(Giới hạn hai địch áp sát gần nhất; các địch còn lại giữ phía trước, wave cuối giữ linked escort/shield. Không có spawn hoặc gây sát thương từ sau.)*
 
 ### R1.4 — Chướng ngại vật trên không (`Obstacles`)
+> **ARCHIVED WITH R1.3.** `ObstacleSystem` hiện chỉ được tick trong corridor; vì không mission nào dùng corridor, đây không phải gameplay milestone đang chờ làm.
 - `[DONE]` **R1.4.1** Xây `systems/ObstacleSystem.ts` với 3 loại: `indestructible` (trụ thép/vách đá/xác tàu), `destructible` (thiên thạch/mảnh vỡ/thùng nhiên liệu nổ dây chuyền → rớt loot), `hazard` (sét/luồng lửa báo trước). *(Tích hợp pillar, debris, fuel drum có chain reaction, hazard telegraph 1,2 giây, collision và loot scrap vào corridor.)*
 - `[DONE]` **R1.4.2** Ràng buộc công bằng: khe hở tối thiểu `>= 3×` sải cánh máy bay, spawn đủ xa (`>= 380–520 m`) để luôn né/phá kịp. *(Obstacle policy đặt spawn 480 m, clearance lớn nhất để vượt qua obstacle là 147 m so với yêu cầu 40,02 m cho aircraft wingspan 13,34 m; có invariant và test.)*
 
 ### R1.5 — Vật phẩm rơi ra, Tự hút (`Magnet`) & Vật phẩm Buff trong trận
-- `[DONE]` **R1.5.1** Triển khai `systems/LootSystem.ts` + 3D `WorldPickup` (EXP, GOLD, HP, MP, SHARD, nguyên liệu, blueprint) hiển thị trong arena và sẵn sàng cho corridor. *(Địch rơi loot 3D; thu bằng va chạm, lưu EXP/GOLD/nguyên liệu/mảnh/blueprint vào Save v2; HP hồi giáp, MP giảm nhiệt. Nhánh chuyển động corridor đã có trong API; sẽ được nối vào flightMode ở R1.3.)*
-- `[DONE]` **R1.5.2** Cơ chế **Auto-Magnet**: bay vào bán kính `pickupRadius` → vật phẩm tự tăng tốc hút về máy bay + âm thanh `fx_pickup_loot` (riêng `corridor` trôi chậm theo trục `Z` và hút rộng `X/Y`). *(LootSystem tăng tốc pickup trong bán kính 42 m, có giới hạn tốc độ; corridor giảm tốc độ Z và ưu tiên hút X/Y. Âm thanh pickup dùng synth `latch` sẵn có qua ID `fx_pickup_loot`.)*
+- `[DONE]` **R1.5.1** Triển khai `systems/LootSystem.ts` + 3D `WorldPickup` (EXP, GOLD, HP, MP, SHARD, nguyên liệu, blueprint) cho combat arena. *(Địch rơi loot 3D; thu bằng va chạm, lưu phần thưởng vào Save v2; HP hồi giáp, MP giảm nhiệt. Ghi chú corridor trong lịch sử, hiện không được dùng.)*
+- `[DONE]` **R1.5.2** Cơ chế **Auto-Magnet**: bay vào bán kính `pickupRadius` → vật phẩm hút về máy bay + âm thanh `fx_pickup_loot`. *(pickup radius 42 m; đường hút cong được hoàn thiện tại R1.8.2. Hành vi Z/X/Y riêng cho corridor là code lưu trữ, không phải yêu cầu active.)*
 - `[DONE]` **R1.5.3** Thêm **Combat Buff Pickups** tạm thời trong trận: *(Ba buff chính đã có pickup, hiệu lực tạm thời và icon vật phẩm riêng. Buff Damage cộng tầng đến +75%, Shield hấp thụ sát thương, Wingman bay kẹp cánh tự bắn.)*
   - `buff_damage` (`+Damage` / Overcharge tạm thời, có thể cộng tầng tạm)
   - `buff_shield` (`Shield / Aegis` hấp thụ sát thương & bảo vệ độ bền trang bị)
@@ -225,8 +228,8 @@
 - `[DONE]` **R1.5.4** HUD hiển thị icon + thanh thời gian buff đang hoạt động & badge `Lv` súng tạm. *(HUD vẽ icon riêng cho Overcharge/Aegis/Wingman, đồng hồ đếm ngược và thanh thời lượng; Overcharge hiển thị badge `GUN Lv 1–3`.)*
 
 ### R1.6 — Thụ hưởng vào tiến trình M1 & M3 (lộ trình ưu tiên đề xuất)
-- `[DONE]` **R1.6.1** *(Ưu tiên chơi thử sớm)* Sau khi chốt `R1.1–R1.2`, làm **`R1.5` (Loot + Auto-Magnet + Buff + Drone)** + **`R1.3/R1.4` (1 màn `corridor` mẫu có thiên thạch & Boss cuối)** để thấy sự khác biệt rõ rệt ngay trong game. *(BLACK ACES có corridor, wave địch, obstacle/meteorite, loot/buff và encounter Boss cuối.)*
-- `[TODO]` **R1.6.2** Nối tiếp **`M3` (Shop + Độ bền `0%` + Nâng cấp/Ghép đồ Forge Pity `+1%` + Character Panel)** dùng chính nguồn tiền/nguyên liệu/mảnh tinh thể vừa rơi ra!
+- `[DEFERRED]` **R1.6.1** *(Historical corridor playtest sample)* Đã từng ghép loot/buff với **R1.3/R1.4 corridor** cho BLACK ACES. Corridor đã bị loại khỏi gameplay tại R1.8.6; loot/buff arena vẫn giữ nguyên.
+- `[DEFERRED]` **R1.6.2** Nhảy thẳng từ R1.5 sang M3 Shop/Forge được hoãn để hoàn thành dữ liệu/progression M1 trước. Shop, Forge và Character Panel vẫn là mục tiêu M3, không bị hủy.
 
 ### R1.7 — FPS Overlay & Ignore Rules
 - `[TODO]` **R1.7.1** Thêm đồng hồ FPS nhẹ, bật/tắt bằng nút UI và phím backtick (`), giữ trạng thái hiển thị khi chuyển giữa Hangar/Pause/gameplay.
@@ -258,7 +261,7 @@
 - `[DONE]` **R1.8.3** Thêm panel Credits/About song ngữ: ghi dự án gốc được chia sẻ bởi @vib3coded, phát triển tiếp bởi tdangw, có link bài X và không tuyên bố license. `typecheck` và 25/25 test pass.
 - `[DONE]` **R1.8.4** Thêm Settings song ngữ, lưu lựa chọn: Master/Music/SFX/Ambience, ngôn ngữ, độ nhạy, chất lượng render (Low/Balanced/High) và giảm hiệu ứng; nối volume sliders vào AudioEngine buses. Music bus sẵn sàng nhưng BGM còn chờ M5.3. `typecheck`, 25/25 test, web build và offline build pass.
 - `[DONE]` **R1.8.5** Sửa lỗi BLACK ACES/corridor: đổi `{x,y,z}` từ `corridorSpawnPosition` thành `THREE.Vector3` trước khi gọi `spawnPlane`/`enemy`, tránh `pos.clone is not a function`. `typecheck`, 25/25 test và web build pass.
-- `[DONE]` **R1.8.6** Khôi phục riêng `BLACK ACES` về `flightMode: 'arena'` như bản gốc để giữ bay lượn tự do, tránh rời khỏi vùng cảnh và encounter ngoài tầm bắn. Giữ lại corridor implementation/config cho phase tương lai; ba mission arena khác không đổi.
+- `[DONE]` **R1.8.6** Khôi phục riêng `BLACK ACES` về `flightMode: 'arena'` như bản gốc để giữ bay lượn tự do. Corridor implementation/config được lưu trữ, không phải phase tương lai đã lên lịch; chỉ xem xét lại nếu người dùng duyệt lại. Ba mission arena khác không đổi.
 
 ### M3 bổ sung — Pilot Roster & Character Selection (đã chốt hướng)
 - `[TODO]` **M3.8** Cho chọn phi công ở Hangar và lưu lựa chọn; mỗi phi công có passive modifier riêng theo các nhóm Speed, Damage, HP và MP. Khai báo dữ liệu trong config để cân bằng mà không gắn chỉ số vào model.
@@ -266,10 +269,18 @@
 - `[TODO]` **M3.8.2** Khi thay asset, tải theo registry với fallback, giới hạn kích thước texture/model và kiểm tra FPS trên mobile; ảnh Lyly sẽ bổ sung khi người dùng cung cấp/tạo sau.
 
 ### Thứ tự triển khai sau khi chốt
+> Danh sách dưới đây là thứ tự lịch sử trước khi các phase R1.8 hoàn thành. Xem “Roadmap đang hoạt động” ngay sau đây để biết thứ tự hiện tại.
 1. R1.8.1 mobile touch input.
 2. R1.8.2 loot bounce và curved magnet.
 3. R1.8.3 Credits/About và R1.8.4 Settings.
 4. M1 progression/data trước khi nối Shop/Forge tại M3; sau đó triển khai M3.8 roster cùng Character Panel.
+
+### Roadmap đang hoạt động (nguồn chuẩn)
+1. Bắt đầu **M1.1 Objective Engine**.
+2. Hoàn thiện **M1.2–M1.6**: tích hợp loot/progression, XP/cấp, save/migration, mission board và kiểm chứng.
+3. Tiếp tục **M3.1–M3.7**: equipment, durability, Forge, Shop và giao diện quản lý.
+4. Triển khai **M3.8 pilot roster**: chọn phi công ở Hangar và stat modifier; Lyly dùng fallback cho tới khi có artwork. Chưa tự chốt con số modifier của Lyly.
+5. BLACK ACES giữ `arena` tự do. Corridor/R1.3/R1.4 không nằm trong roadmap active.
 
 ### Nhật ký bổ sung (Append-Only)
 | 2026-12-26 | `R1.8 / M3.8 / ASSET` | `[TODO]` | Ghi nhận yêu cầu đã chốt: touch lock+fire đa điểm, loot bounce+curved magnet, Settings đầy đủ, Credits cho @vib3coded và tdangw, phi công có modifier riêng, Lyly là phi công nữ đầu tiên với asset fallback cho tới khi có ảnh. Nguồn: https://x.com/vib3coded/status/2134755055027061119; giấy phép chưa xác minh. |
@@ -280,4 +291,5 @@
 | 2026-12-26 | `R1.8.4` | `[DONE]` | Thêm Settings panel song ngữ với 4 volume buses, lưu local preferences, ngôn ngữ, độ nhạy, render quality cap và reduced effects; web/offline build pass, typecheck pass, test 25/25 pass. BGM sẽ dùng Music bus khi M5.3 thêm nhạc. |
 | 2026-12-26 | `R1.8.5` | `[DONE]` | Sửa BLACK ACES corridor wave spawn: convert lane coordinate object sang Three.js Vector3 trước khi truyền vào `spawnPlane`, loại lỗi `pos.clone is not a function`. `npm run typecheck`, 25/25 test, `npm run build` pass. |
 | 2026-12-26 | `R1.8.6` | `[DONE]` | Sau phản hồi playtest, đổi riêng BLACK ACES về arena bay tự do; test mission map xác nhận cả bốn mission là arena. Corridor code và phase trước vẫn được giữ để tránh mất công việc đã commit. |
+| 2026-12-26 | `PLAN-REBASE` | `[DONE]` | Đặt lại nguồn chuẩn kế hoạch: mọi mission dùng arena; corridor/R1.3/R1.4 và corridor sample R1.6 được đánh dấu archived/deferred, không bật lại nếu chưa được duyệt. Hướng tiếp tục là M1 progression rồi M3 Shop/Forge/Character Panel; giữ nguyên lịch sử và code đã commit. |
 
